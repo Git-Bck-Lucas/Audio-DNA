@@ -25,7 +25,7 @@ alembic==1.18.4
 cryptography==51.0.1  # Verschlüsselung der Spotify-Tokens at rest (Fernet)
 # Testing
 pytest==9.2.0
-httpx==0.28.1
+httpx==0.29.0
 pytest-asyncio==1.5.0
 
 # PDF Processing
