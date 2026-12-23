@@ -30,8 +30,11 @@ services:
       # interne Compose-Netz unter dem Hostnamen "db". Es existiert nur, damit
       # Alembic und die RAG-Skripte vom Host aus gegen localhost:5432 laufen.
       - "127.0.0.1:5432:5432"
-    env_file:
-      - .env
+    # Nur die drei Werte, die Postgres braucht, nicht die ganze .env.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
     container_name: audio-dna-db
     restart: unless-stopped
     volumes:

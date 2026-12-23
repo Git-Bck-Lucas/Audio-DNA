@@ -1,4 +1,4 @@
-FROM python:3.11.5-slim
+FROM python:3.11.18-slim
 WORKDIR /app
 COPY requirements.txt .
 # CPU-only torch zuerst installieren. Sonst zieht torch ueber sentence-transformers den
@@ -7,4 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ backend/
+# Ohne Root laufen. Schreiben muss die App nur in logs/ und in den Modell-Cache im Home.
+RUN useradd --create-home app && mkdir logs && chown app:app logs
+USER app
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
