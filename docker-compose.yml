@@ -50,6 +50,8 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
       - frontend_dist:/srv/frontend:ro
+      # Build der Website www.lucas-beck.de, liegt neben diesem Repo auf dem Server.
+      - ../lucas-beck-de:/srv/website:ro
     restart: unless-stopped
     depends_on:
       app:
