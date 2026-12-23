@@ -22,8 +22,10 @@ router = APIRouter(
     tags=["analysis"]
 )
 
+# Bewusst "def" statt "async def": Spotify, Embeddings und LLM blockieren teils minutenlang.
+# FastAPI fuehrt die Funktion so in einem Thread aus und bleibt fuer andere erreichbar.
 @router.get('/get_personality', response_model=AnalysisResponse)
-async def get_personality(user: User = Depends(rate_limit_analysis), mode: Mode = "science", db: Session = Depends(get_db)) -> AnalysisResponse: 
+def get_personality(user: User = Depends(rate_limit_analysis), mode: Mode = "science", db: Session = Depends(get_db)) -> AnalysisResponse: 
     logger.info("Starting Personality Analysis Request ")
     try:
         access_token = get_valid_access_token(db, user)
@@ -93,8 +95,3 @@ async def get_personality(user: User = Depends(rate_limit_analysis), mode: Mode 
     except Exception as e:
         logger.error(f"Personality Analysis failed: {e}")
         raise
-    
-
-@router.get('/test')
-async def test():
-    return {'message': 'Test works!'}

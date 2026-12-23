@@ -65,7 +65,9 @@ pip install -r requirements.txt
 # TOKEN_ENCRYPTION_KEY and USER_ID_HASH_SECRET)
 cp .env.example .env
 
-# Database (Postgres + pgvector via Docker), migrations, and RAG ingestion
+# Database (Postgres + pgvector via Docker), migrations, and RAG ingestion.
+# Four of the papers may not be redistributed, so ingestion needs their PDFs in
+# backend/rag/documents/ first, see backend/rag/README.md for the file names.
 docker compose up -d db
 alembic -c backend/alembic.ini upgrade head
 python -m backend.rag.ingest
@@ -104,6 +106,18 @@ The retrieval pipeline and its evaluation are documented in [`backend/rag/README
 - Document loading, chunking, boilerplate filtering, embedding and pgvector storage
 - Trait-oriented retrieval (one query per Big Five trait) that grounds each score
 - `recall@k` evaluation against a verified, labeled set (`backend/rag/eval_retrieval.py`)
+
+## 📚 Literature
+
+Every analysis is grounded in these six papers. The app quotes short passages and links the source,
+so you can look up where a statement comes from:
+
+- Anderson, I., Gil, S., Gibson, C., Wolf, S., Shapiro, W., Semerci, O., & Greenberg, D. M. (2021). *"Just the Way You Are": Linking Music Listening on Spotify and Personality.* Social Psychological and Personality Science. [doi.org/10.1177/1948550620923228](https://doi.org/10.1177/1948550620923228)
+- Langmeyer, A., Guglhör-Rudan, A., & Tarnai, C. (2012). *What Do Music Preferences Reveal About Personality? A Cross-Cultural Replication Using Self-Ratings and Ratings of Music Samples.* Journal of Individual Differences. [doi.org/10.1027/1614-0001/a000082](https://doi.org/10.1027/1614-0001/a000082)
+- Rentfrow, P. J., Goldberg, L. R., & Levitin, D. J. (2011). *The Structure of Musical Preferences: A Five-Factor Model.* Journal of Personality and Social Psychology. [doi.org/10.1037/a0022406](https://doi.org/10.1037/a0022406) ([free author manuscript](https://pmc.ncbi.nlm.nih.gov/articles/PMC3138530/))
+- Rentfrow, P. J., & Gosling, S. D. (2003). *The Do Re Mi's of Everyday Life: The Structure and Personality Correlates of Music Preferences.* Journal of Personality and Social Psychology. [doi.org/10.1037/0022-3514.84.6.1236](https://doi.org/10.1037/0022-3514.84.6.1236)
+- Schäfer, T., & Mehlhorn, C. (2017). *Can Personality Traits Predict Musical Style Preferences? A Meta-Analysis.* Personality and Individual Differences. [doi.org/10.1016/j.paid.2017.04.061](https://doi.org/10.1016/j.paid.2017.04.061) (the repo contains a summary, not the paper)
+- Sust, L., Stachl, C., Kudchadker, G., Bühner, M., & Schoedel, R. (2023). *Personality Computing With Naturalistic Music Listening Behavior: Comparing Audio and Lyrics Preferences.* Collabra: Psychology. [doi.org/10.1525/collabra.75214](https://doi.org/10.1525/collabra.75214) (PDF included unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 
 ## 🔒 Security & Privacy
 

@@ -14,7 +14,7 @@ def build_spotify_oauth() -> SpotifyOAuth:
         client_id=settings.SPOTIFY_CLIENT_ID,
         client_secret=settings.SPOTIFY_CLIENT_SECRET,
         redirect_uri=settings.SPOTIFY_REDIRECT_URI,
-        scope='user-top-read user-read-recently-played playlist-read-private user-library-read',
+        scope='user-top-read user-read-recently-played',
         # Ohne das schreibt/liest spotipy standardmäßig einen Token-Cache-File auf
         # Disk (.cache), den sich alle Requests/Nutzer dieses Servers teilen würden --
         # get_access_token() würde dann bei jedem Login zuerst dort nachsehen und im

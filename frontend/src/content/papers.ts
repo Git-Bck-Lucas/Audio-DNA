@@ -3,7 +3,7 @@
  * Passagen zusammenhangslos: man liest ein englisches Textfragment ohne zu wissen, woher
  * es stammt oder wie man es nachschlagen wuerde.
  *
- * Alle Angaben stammen von Seite 1 der jeweiligen Arbeit in `backend/rag/documents`.
+ * Alle Angaben stammen von Seite 1 der jeweiligen Arbeit. Quellenliste mit Links: README, Abschnitt "Literature".
  *
  * Bewusst statisch im Frontend: der Korpus besteht aus genau diesen sechs Dokumenten.
  * Sobald er waechst, gehoert das als Spalte an die Chunks und wird beim Ingest befuellt.

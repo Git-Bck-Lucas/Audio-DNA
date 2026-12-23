@@ -14,3 +14,12 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  # Nur Patch-Updates innerhalb von Python 3.11, passend zur CI.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

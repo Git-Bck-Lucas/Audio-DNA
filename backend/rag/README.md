@@ -37,6 +37,20 @@ Anderson (2021, Spotify-Streaming-Daten) und Sust (2023). Sie werden in kleine S
 zerlegt, in Vektoren übersetzt („Embeddings") und in Postgres gespeichert. Bei einer Anfrage
 übersetzen wir auch die Frage in einen Vektor und suchen die ähnlichsten Chunks.
 
+**Vier der PDFs liegen nicht im Repo**, weil die Verlage eine Weitergabe nicht erlauben. Für einen
+Ingest gehören sie unter genau diesen Namen nach `backend/rag/documents/`, sonst bricht das Skript
+ab (es ersetzt immer den kompletten Bestand in der DB). Links zu allen Arbeiten stehen im
+[Haupt-README](../../README.md#-literature).
+
+| Datei | im Repo? |
+|---|---|
+| `Anderson_2021.pdf` | nein |
+| `Langmeyer_2012.pdf` | nein |
+| `Rentfrow_Goldberg_Levitin_2011.pdf` | nein |
+| `Rentfrow_Gosling_2003.pdf` | nein |
+| `Schaefer_Mehlhorn_2017.md` | ja, eigene Zusammenfassung |
+| `Sust_2023.pdf` | ja, CC BY 4.0 |
+
 **Zwei getrennte Aufgaben in diesem Ordner, nicht verwechseln:**
 
 | Aufgabe | Modul | Input | Output | im Produktionspfad? |
