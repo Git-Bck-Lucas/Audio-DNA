@@ -88,7 +88,8 @@ npm run dev
 Open the frontend at `http://127.0.0.1:5173`, **not** `localhost`: Spotify's OAuth and the
 session cookie's `SameSite=Lax` both require the literal loopback address.
 
-Or run the full stack (API + db + frontend build + Caddy) with `docker compose up`.
+Or run the full stack (API + db + frontend) with `docker network create proxy` (once) and
+`docker compose up`. TLS and domains are handled by a separate reverse proxy in front of it.
 
 ## 📡 API Endpoints
 
