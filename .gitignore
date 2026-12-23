@@ -1,7 +1,9 @@
 venv/
 __pycache__/
 *.pyc
-.env
+.env*
+!.env.example
+!.env.production
 .cache/
 .cache
 *.egg-info/
@@ -13,5 +15,9 @@ logs/
 generate_docs.py
 CLAUDE.md
 AUDIO_DNA_Dokumentation.pdf
+# Fachartikel sind urheberrechtlich geschuetzt und liegen nur lokal.
+# Ausnahme: Sust_2023 steht unter CC BY 4.0.
+backend/rag/documents/*.pdf
+!backend/rag/documents/Sust_2023.pdf
 *.mov
 *.mp4

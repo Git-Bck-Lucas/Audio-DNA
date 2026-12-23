@@ -9,6 +9,26 @@ from backend.db.database import SessionLocal
 from backend.db.models import Chunks
 from backend.db.repository import replace_chunks
 
+# Der komplette Korpus. Die PDFs liegen aus Urheberrechtsgruenden nicht im Repo.
+EXPECTED_SOURCES = {
+    "Anderson_2021",
+    "Langmeyer_2012",
+    "Rentfrow_Goldberg_Levitin_2011",
+    "Rentfrow_Gosling_2003",
+    "Schaefer_Mehlhorn_2017",
+    "Sust_2023",
+}
+
+def check_corpus_complete(doc_path: Path) -> None:
+    """Bricht ab, wenn Dokumente fehlen: der Ingest ersetzt ALLE Chunks in der DB."""
+    found = {file.stem for file in doc_path.iterdir() if file.suffix in ('.pdf', '.md')}
+    missing = EXPECTED_SOURCES - found
+    if missing:
+        raise SystemExit(
+            f"Abbruch, in {doc_path} fehlen: {', '.join(sorted(missing))}. "
+            "Fundstellen siehe backend/rag/README.md."
+        )
+
 def parse_source_author(stem: str) -> tuple[str, str]:
     source = stem
     author = stem.rsplit("_", 1)[0]
@@ -17,6 +37,7 @@ def parse_source_author(stem: str) -> tuple[str, str]:
 
 def ingest_documents(documents_dir: str):
     doc_path = Path(documents_dir)
+    check_corpus_complete(doc_path)
     all_chunks: list[Chunks] = []
 
     for file in doc_path.iterdir():
