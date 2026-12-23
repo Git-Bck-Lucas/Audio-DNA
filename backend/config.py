@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     COOKIE_SECURE: bool = False
     USER_ID_HASH_SECRET: str
+    ENABLE_API_DOCS: bool = False
     
     class Config:
         env_file = ".env"

@@ -9,7 +9,10 @@ from backend.config import settings
 app = FastAPI(
     title='Audio DNA API',
     description='Spotify-based HR Analytics',
-    version='0.1.0'
+    version='0.1.0',
+    docs_url='/docs' if settings.ENABLE_API_DOCS else None,
+    redoc_url='/redoc' if settings.ENABLE_API_DOCS else None,
+    openapi_url='/openapi.json' if settings.ENABLE_API_DOCS else None,
 )
 logger.info('FastAPI App started')
 

@@ -29,12 +29,6 @@ router = APIRouter(
     tags=["spotify"]
 )
 
-@router.get("/test") # Test Endpoint on /test
-async def test():
-    return {
-        "message": "spotify"
-    }
-    
 @router.get("/login")
 async def login(request: Request):
     # Zufälliges, nicht erratbares Einmal-Token gegen Login-CSRF: an die Session
@@ -57,8 +51,10 @@ async def logout(request: Request):
     return RedirectResponse(settings.FRONTEND_URL)
 
 
+# Bewusst "def" statt "async def": Spotify- und DB-Aufrufe blockieren, FastAPI fuehrt
+# sie so in einem Thread aus und die API bleibt fuer andere Anfragen erreichbar.
 @router.get("/callback")
-async def callback(
+def callback(
     request: Request,
     db: Session = Depends(get_db),
     code: str | None = None,
@@ -105,7 +101,7 @@ async def callback(
     return RedirectResponse(url=settings.FRONTEND_URL)
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(
+def get_me(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserResponse:
