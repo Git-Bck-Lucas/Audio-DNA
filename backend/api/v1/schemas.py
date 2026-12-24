@@ -63,5 +63,21 @@ class AccessRequestOut(BaseModel):
     created_at: datetime
     activated_at: datetime | None
     removed_at: datetime | None
+    # Ist der passende Login zugeordnet? Ohne ihn wissen wir nichts ueber Analysen.
+    linked: bool
+    # Erste Analyse seit der Freischaltung
+    first_analysis_at: datetime | None
+    # Nur bei active: ab dann darf der Platz an jemand anderen gehen
+    replaceable_from: datetime | None
 
-    model_config = {"from_attributes": True}
+
+class LoginOut(BaseModel):
+    """Ein Login, der noch zu keinem Platz gehoert."""
+    user_id: int
+    display_name: str | None
+    first_login_at: datetime
+
+
+class LinkIn(BaseModel):
+    # None loest eine falsche Zuordnung wieder
+    user_id: int | None

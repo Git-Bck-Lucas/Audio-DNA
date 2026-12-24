@@ -1,5 +1,6 @@
 # Kapselung aller DB Operationen an einem Ort. Mit Python. Um nicht in SQL in den Endpoint schreiben zu müssen
 from datetime import datetime, timezone
+from sqlalchemy import func
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
 from backend.db.models import AccessRequest, User, Analysis, Chunks
 
@@ -65,7 +66,42 @@ def activate_access_request(db: Session, access_request: AccessRequest) -> Acces
     db.refresh(access_request)
     return access_request
 
+def link_access_request(db: Session, access_request: AccessRequest, user_id: int | None) -> AccessRequest:
+    access_request.user_id = user_id
+    db.commit()
+    db.refresh(access_request)
+    return access_request
+
+def list_unlinked_users(db: Session) -> list[User]:
+    """Logins mit Spotify-Zugriff, die zu keinem belegten Platz gehoeren, neueste zuerst.
+
+    Beendete Zugaenge fallen von selbst heraus, weil ihre Tokens geloescht sind. Kommt
+    jemand spaeter wieder, legt der neue Login Tokens an und die Person taucht hier auf.
+    """
+    linked = db.query(AccessRequest.user_id).filter(
+        AccessRequest.status == "active", AccessRequest.user_id.is_not(None)
+    )
+    return (
+        db.query(User)
+        .filter(User.access_token.is_not(None), User.id.not_in(linked))
+        .order_by(User.created_at.desc())
+        .all()
+    )
+
+def get_first_analysis_date(db: Session, user_id: int, since: datetime) -> datetime | None:
+    return (
+        db.query(func.min(Analysis.created_at))
+        .filter(Analysis.user_id == user_id, Analysis.created_at >= since)
+        .scalar()
+    )
+
 def remove_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
+    """Beendet den Zugang und loescht die Spotify-Tokens des zugeordneten Logins."""
+    if access_request.user_id is not None:
+        user = db.get(User, access_request.user_id)
+        user.access_token = None
+        user.refresh_token = None
+        user.token_expires_at = None
     access_request.status = "removed"
     access_request.removed_at = datetime.now(timezone.utc)
     db.commit()

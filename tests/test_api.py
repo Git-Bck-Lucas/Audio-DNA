@@ -192,8 +192,8 @@ def authenticated_user_with_created_at():
 
 
 @pytest.mark.asyncio
-@patch('backend.api.v1.spotify.Spotify')
-@patch('backend.api.v1.spotify.get_valid_access_token')
+@patch('backend.services.spotify_auth_service.Spotify')
+@patch('backend.services.spotify_auth_service.get_valid_access_token')
 async def test_me_returns_spotify_display_name(
     mock_get_valid_token, mock_spotify_class, authenticated_user_with_created_at
 ):
@@ -211,7 +211,7 @@ async def test_me_returns_spotify_display_name(
 
 
 @pytest.mark.asyncio
-@patch('backend.api.v1.spotify.get_valid_access_token')
+@patch('backend.services.spotify_auth_service.get_valid_access_token')
 async def test_me_survives_spotify_failure(
     mock_get_valid_token, authenticated_user_with_created_at
 ):

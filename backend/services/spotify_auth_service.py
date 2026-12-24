@@ -1,11 +1,15 @@
+import logging
 from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
+from spotipy import Spotify
 from sqlalchemy.orm import Session
 from spotipy.cache_handler import MemoryCacheHandler
 from spotipy.oauth2 import SpotifyOAuth, SpotifyOauthError
 from backend.config import settings
 from backend.db.models import User
 from backend.db.repository import update_user_tokens
+
+logger = logging.getLogger("audio_dna.spotify")
 
 EXPIRY_BUFFER = timedelta(seconds=60)
 
@@ -25,6 +29,11 @@ def build_spotify_oauth() -> SpotifyOAuth:
     )
 
 def get_valid_access_token(db: Session, user: User) -> str:
+    # Beim Ende eines Zugangs werden die Tokens geloescht, die Browser-Session kann noch
+    # bis zu einem Tag weiterlaufen.
+    if user.access_token is None or user.refresh_token is None or user.token_expires_at is None:
+        raise HTTPException(status_code=401, detail="spotify_reauth_required")
+
     now = datetime.now(timezone.utc)
     
     if user.token_expires_at > now + EXPIRY_BUFFER:
@@ -45,8 +54,17 @@ def get_valid_access_token(db: Session, user: User) -> str:
     
     user = update_user_tokens(db, user, new_access, new_refresh, new_expires)
     return user.access_token
-    
-    
-    
-    
-    
+
+
+def load_display_name(db: Session, user: User) -> str | None:
+    """Holt den Spotify-Anzeigenamen frisch, None wenn das nicht klappt.
+
+    Er wird bewusst nicht gespeichert, in der DB steht nur der HMAC der Spotify-ID.
+    """
+    try:
+        profile = Spotify(auth=get_valid_access_token(db, user)).current_user()
+        return profile.get("display_name") or profile.get("id")
+    except Exception:
+        # Reine Anzeige-Information. Fehlt sie, soll nichts anderes daran scheitern.
+        logger.warning("Spotify-Anzeigename konnte nicht geladen werden", exc_info=True)
+        return None
