@@ -1,0 +1,60 @@
+.access {
+  display: grid;
+  justify-items: start;
+  margin-top: 18px;
+  max-width: 380px;
+}
+
+.access label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.access input {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  /* Unter 16px zoomt Safari auf dem iPhone beim Antippen in das Feld hinein. */
+  font: 400 16px/1.4 var(--sans);
+}
+
+.access input:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 1px;
+}
+
+.access .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Aus dem Bild geschoben statt display: none, das erkennen viele Bots. */
+.access__trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.access .access__error {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.access .small {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.access__done {
+  margin: 18px 0 0;
+}
+
+.access__done strong {
+  color: var(--ink);
+}

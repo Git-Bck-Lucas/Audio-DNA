@@ -114,8 +114,21 @@
   margin: 0 0 14px;
 }
 
-.demo__note {
-  margin-top: 44px;
+.request {
+  max-width: 720px;
+  margin: 72px auto 0;
+  padding: 0 22px;
+}
+
+.request h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.request p {
+  max-width: 52ch;
+  color: var(--ink-dim);
 }
 
 @media (max-width: 900px) {

@@ -91,18 +91,41 @@ export class RateLimitError extends Error {
   }
 }
 
+function rateLimitError(response: Response): RateLimitError {
+  const retryAfter = response.headers.get('Retry-After')
+  return new RateLimitError(retryAfter ? Number(retryAfter) : null)
+}
+
 export async function fetchAnalysis(mode: Mode): Promise<AnalysisResult> {
   const response = await fetch(`${API_BASE_URL}/analysis/get_personality?mode=${mode}`, {
     credentials: 'include',
   })
 
-  if (response.status === 429) {
-    const retryAfter = response.headers.get('Retry-After')
-    throw new RateLimitError(retryAfter ? Number(retryAfter) : null)
-  }
+  if (response.status === 429) throw rateLimitError(response)
   if (!response.ok) throw new Error(`GET /analysis/get_personality failed: ${response.status}`)
 
   return response.json()
+}
+
+export class InvalidInputError extends Error {}
+
+export type AccessRequest = {
+  name: string
+  email: string
+  // Fangfeld fuer Bots, bleibt bei Menschen leer
+  website: string
+}
+
+export async function requestAccess(data: AccessRequest): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/access-requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+
+  if (response.status === 429) throw rateLimitError(response)
+  if (response.status === 422) throw new InvalidInputError()
+  if (!response.ok) throw new Error(`POST /access-requests failed: ${response.status}`)
 }
 
 export async function logout(): Promise<void> {
