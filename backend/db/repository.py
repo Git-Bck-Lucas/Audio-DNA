@@ -1,4 +1,5 @@
 # Kapselung aller DB Operationen an einem Ort. Mit Python. Um nicht in SQL in den Endpoint schreiben zu müssen
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
 from backend.db.models import AccessRequest, User, Analysis, Chunks
 
@@ -50,6 +51,26 @@ def create_access_request(db: Session, name: str, email: str) -> AccessRequest:
 def list_access_requests(db: Session) -> list[AccessRequest]:
     """Alle Anfragen, die aelteste zuerst. So steht vorne, wer am laengsten wartet."""
     return db.query(AccessRequest).order_by(AccessRequest.created_at, AccessRequest.id).all()
+
+def get_access_request(db: Session, request_id: int) -> AccessRequest | None:
+    return db.get(AccessRequest, request_id)
+
+def count_active_access_requests(db: Session) -> int:
+    return db.query(AccessRequest).filter(AccessRequest.status == "active").count()
+
+def activate_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
+    access_request.status = "active"
+    access_request.activated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(access_request)
+    return access_request
+
+def remove_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
+    access_request.status = "removed"
+    access_request.removed_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(access_request)
+    return access_request
 
 def replace_chunks(db: Session, chunks: list[Chunks]) -> None:
     """Leert die chunks-Tabelle und schreibt die neuen — atomar, ein Commit."""

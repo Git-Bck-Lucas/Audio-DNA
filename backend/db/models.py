@@ -52,6 +52,8 @@ class AccessRequest(Base):
     # dessen Analysen. Im Klartext stuende neben jedem Persoenlichkeitsprofil ein Name.
     name = Column(EncryptedString, nullable=False)
     email = Column(EncryptedString, nullable=False)
-    # open = wartet, active = im Spotify-Dashboard eingetragen, removed = Platz wieder frei
+    # open = wartet, active = im Spotify-Dashboard eingetragen, removed = beendet oder abgelehnt
     status = Column(String, nullable=False, default="open")
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    activated_at = Column(DateTime(timezone=True))
+    removed_at = Column(DateTime(timezone=True))

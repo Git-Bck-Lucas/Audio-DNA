@@ -39,16 +39,19 @@ class PersonalityScores(BaseModel):
     summary: str
 
 
-class AccessRequestIn(BaseModel):
+class PersonIn(BaseModel):
     # Keine Zeilenumbrueche: Der Name landet spaeter in einer Mail an mich.
     name: str = Field(min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
     # Nur die grobe Form. Ob die Adresse zu einem Spotify-Account gehoert, zeigt sich
     # erst beim Eintragen im Dashboard.
     email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-    # Fangfeld: im Formular unsichtbar. Menschen lassen es leer, Bots fuellen es aus.
-    website: str = ""
 
     model_config = {"str_strip_whitespace": True}
+
+
+class AccessRequestIn(PersonIn):
+    # Fangfeld: im Formular unsichtbar. Menschen lassen es leer, Bots fuellen es aus.
+    website: str = ""
 
 
 class AccessRequestOut(BaseModel):
@@ -58,5 +61,7 @@ class AccessRequestOut(BaseModel):
     email: str
     status: Literal["open", "active", "removed"]
     created_at: datetime
+    activated_at: datetime | None
+    removed_at: datetime | None
 
     model_config = {"from_attributes": True}
