@@ -1,6 +1,7 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { authReducer, initialAuthState } from './state/authMachine'
 import { fetchLoginUrl, fetchMe, logout } from './api/client'
+import { clearLoginParam, readNotRegistered } from './loginProblem'
 import { Dashboard } from './components/Dashboard'
 import { Footer } from './components/Footer'
 import { Landing } from './components/Landing'
@@ -8,9 +9,12 @@ import { Notice } from './components/Notice'
 
 function App() {
   const [state, dispatch] = useReducer(authReducer, initialAuthState)
+  // Einmal beim Start gelesen und dann gemerkt, weil die URL danach bereinigt wird.
+  const [notRegistered] = useState(readNotRegistered)
 
   useEffect(() => {
     dispatch({ type: 'MOUNT' })
+    clearLoginParam()
   }, [])
 
   useEffect(() => {
@@ -51,7 +55,7 @@ function App() {
         return <Notice text="Lade …" />
 
       case 'anonymous':
-        return <Landing onLogin={handleLogin} />
+        return <Landing onLogin={handleLogin} notRegistered={notRegistered} />
 
       case 'redirecting':
         return <Notice text="Weiterleitung zu Spotify …" />

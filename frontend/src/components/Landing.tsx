@@ -11,6 +11,8 @@ const STEPS = [
 
 type Props = {
   onLogin: () => void
+  // true, wenn Spotify den letzten Login abgelehnt hat, weil der Account nicht eingetragen ist
+  notRegistered: boolean
 }
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * ganze Seite muesste es hochskalieren, wodurch das eingebrannte Zitat schmiert. Im
  * hochformatigen Container wird es stattdessen verkleinert und bleibt scharf.
  */
-export function Landing({ onLogin }: Props) {
+export function Landing({ onLogin, notRegistered }: Props) {
   return (
     <>
       <div className="wordmark">Audio DNA</div>
@@ -47,6 +49,14 @@ export function Landing({ onLogin }: Props) {
           <button className="btn btn--primary" onClick={onLogin}>
             Login mit Spotify
           </button>
+          {notRegistered && (
+            <div className="hero__hint" role="alert">
+              <strong>Dein Spotify-Account ist noch nicht freigeschaltet.</strong> Die App läuft im
+              Spotify Development Mode, deshalb trage ich jeden Account einzeln ein. Schick mir
+              deinen Namen und deine Spotify-E-Mail an{' '}
+              <a href="mailto:kontakt@lucas-beck.de">kontakt@lucas-beck.de</a>.
+            </div>
+          )}
         </div>
       </div>
 

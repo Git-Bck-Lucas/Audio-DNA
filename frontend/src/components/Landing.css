@@ -58,6 +58,19 @@
   margin: 0 0 28px;
 }
 
+/* Direkt unter dem Login-Knopf: Dort schaut man nach einem gescheiterten Login hin. */
+.hero__hint {
+  margin-top: 24px;
+  padding-left: 16px;
+  border-left: 2px solid var(--ember);
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+
+.hero__hint strong {
+  color: var(--ink);
+}
+
 .steps-head {
   padding-top: 72px;
   padding-bottom: 14px;
