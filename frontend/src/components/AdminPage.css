@@ -43,3 +43,20 @@
   /* Lange Adressen umbrechen, statt die Seite auf dem Handy breiter zu machen. */
   overflow-wrap: anywhere;
 }
+
+.admin__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.admin__error {
+  margin: 24px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--ember);
+}

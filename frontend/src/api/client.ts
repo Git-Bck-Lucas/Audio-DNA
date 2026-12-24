@@ -133,9 +133,11 @@ export type AccessRequestEntry = {
   id: number
   name: string
   email: string
-  // open = wartet, active = im Spotify-Dashboard eingetragen, removed = Platz wieder frei
+  // open = wartet, active = im Spotify-Dashboard eingetragen, removed = beendet oder abgelehnt
   status: 'open' | 'active' | 'removed'
   created_at: string
+  activated_at: string | null
+  removed_at: string | null
 }
 
 export async function fetchAccessRequests(): Promise<AccessRequestEntry[]> {
@@ -146,6 +148,32 @@ export async function fetchAccessRequests(): Promise<AccessRequestEntry[]> {
 
   return response.json()
 }
+
+/** Das Backend hat abgelehnt. reason ist ein Kuerzel wie "no_place_free". */
+export class ConflictError extends Error {
+  reason: string
+
+  constructor(reason: string) {
+    super(reason)
+    this.reason = reason
+  }
+}
+
+async function postAdmin(path: string, body?: object): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/admin/access-requests${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.status === 409) throw new ConflictError((await response.json()).detail)
+  if (response.status === 422) throw new InvalidInputError()
+  if (!response.ok) throw new Error(`POST /admin/access-requests${path} failed: ${response.status}`)
+}
+
+export const activateRequest = (id: number) => postAdmin(`/${id}/activate`)
+export const removeRequest = (id: number) => postAdmin(`/${id}/remove`)
+export const addPerson = (name: string, email: string) => postAdmin('', { name, email })
 
 export async function logout(): Promise<void> {
   // redirect: 'manual', weil /spotify/logout selbst ein Redirect-Endpoint ist.
