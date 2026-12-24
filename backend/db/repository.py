@@ -47,6 +47,10 @@ def create_access_request(db: Session, name: str, email: str) -> AccessRequest:
     db.refresh(access_request)
     return access_request
 
+def list_access_requests(db: Session) -> list[AccessRequest]:
+    """Alle Anfragen, die aelteste zuerst. So steht vorne, wer am laengsten wartet."""
+    return db.query(AccessRequest).order_by(AccessRequest.created_at, AccessRequest.id).all()
+
 def replace_chunks(db: Session, chunks: list[Chunks]) -> None:
     """Leert die chunks-Tabelle und schreibt die neuen — atomar, ein Commit."""
     db.query(Chunks).delete()

@@ -46,3 +46,14 @@ class AccessRequestIn(BaseModel):
     website: str = ""
 
     model_config = {"str_strip_whitespace": True}
+
+
+class AccessRequestOut(BaseModel):
+    """Eine Anfrage, wie die Verwaltung sie sieht. Nur fuer den Admin."""
+    id: int
+    name: str
+    email: str
+    status: Literal["open", "active", "removed"]
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
