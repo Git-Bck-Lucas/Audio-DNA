@@ -187,6 +187,15 @@ async function postAdmin(path: string, body?: object): Promise<AccessRequestEntr
 
 export const activateRequest = (id: number) => postAdmin(`/${id}/activate`)
 export const removeRequest = (id: number) => postAdmin(`/${id}/remove`)
+export async function deleteRequest(id: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/admin/access-requests/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  })
+  if (response.status === 409) throw new ConflictError((await response.json()).detail)
+  if (!response.ok) throw new Error(`DELETE /admin/access-requests/${id} failed: ${response.status}`)
+}
+
 /** userId null loest die Zuordnung wieder. */
 export const linkLogin = (id: number, userId: number | null) =>
   postAdmin(`/${id}/link`, { user_id: userId })

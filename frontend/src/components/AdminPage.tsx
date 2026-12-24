@@ -3,6 +3,7 @@ import {
   activateRequest,
   addPerson,
   ConflictError,
+  deleteRequest,
   fetchAccessRequests,
   fetchUnlinkedLogins,
   InvalidInputError,
@@ -152,13 +153,13 @@ export function AdminPage({ onBack }: Props) {
 
   /** Fuehrt eine Aenderung aus und laedt danach neu, auch nach einem Fehler. So zeigt die
       Seite immer, was wirklich in der Datenbank steht. */
-  async function run(action: () => Promise<AccessRequestEntry>): Promise<boolean> {
+  async function run(action: () => Promise<AccessRequestEntry | void>): Promise<boolean> {
     setBusy(true)
     setError(null)
     let ok = true
     try {
       const changed = await action()
-      if (changed.mail_sent === false) {
+      if (changed?.mail_sent === false) {
         setError(`Gespeichert, aber die Mail an ${changed.name} ging nicht raus. Schreib bitte selbst.`)
       }
     } catch (err) {
@@ -184,6 +185,11 @@ export function AdminPage({ onBack }: Props) {
         ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei, und es geht eine Mail an ${request.email}. ${tokens}`
         : `Anfrage von ${request.name} ablehnen?`
     if (window.confirm(question)) void run(() => removeRequest(request.id))
+  }
+
+  function handleDelete(request: AccessRequestEntry) {
+    const question = `Name und Mailadresse von ${request.name} jetzt endgültig löschen? Sonst passiert das automatisch nach Ablauf der Frist.`
+    if (window.confirm(question)) void run(() => deleteRequest(request.id))
   }
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -284,7 +290,18 @@ export function AdminPage({ onBack }: Props) {
         )}
       />
 
-      {removed.length > 0 && <RequestList title="Beendet" empty="" requests={removed} />}
+      {removed.length > 0 && (
+        <RequestList
+          title="Beendet"
+          empty=""
+          requests={removed}
+          actions={(request) => (
+            <button className="btn btn--text" disabled={busy} onClick={() => handleDelete(request)}>
+              Jetzt löschen
+            </button>
+          )}
+        />
+      )}
 
       <section className="admin__section">
         <h2 className="label">Person hinzufügen</h2>
