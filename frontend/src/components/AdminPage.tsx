@@ -12,6 +12,7 @@ import {
   type AccessRequestEntry,
   type UnlinkedLogin,
 } from '../api/client'
+import { AdminStudy } from './AdminStudy'
 import { Notice } from './Notice'
 import './AccessForm.css'
 import './AdminPage.css'
@@ -178,8 +179,8 @@ export function AdminPage({ onBack }: Props) {
 
   function handleRemove(request: AccessRequestEntry) {
     const tokens = request.linked
-      ? 'Die gespeicherten Spotify-Tokens werden gelöscht.'
-      : 'Achtung: Der Login ist nicht zugeordnet, deshalb bleiben die Spotify-Tokens gespeichert.'
+      ? 'Spotify-Tokens, Analysen und Musikprofil werden gelöscht. Freigegebene Testantworten bleiben ohne Verbindung zur Person.'
+      : 'Achtung: Der Login ist nicht zugeordnet, deshalb bleiben Spotify-Tokens und Analysen gespeichert.'
     const question =
       request.status === 'active'
         ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei, und es geht eine Mail an ${request.email}. ${tokens}`
@@ -302,6 +303,8 @@ export function AdminPage({ onBack }: Props) {
           )}
         />
       )}
+
+      <AdminStudy />
 
       <section className="admin__section">
         <h2 className="label">Person hinzufügen</h2>

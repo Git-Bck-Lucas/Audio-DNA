@@ -1,8 +1,6 @@
-import type { PersonalityScores, TraitScore } from '../api/client'
+import type { Trait, TraitScore } from '../api/client'
 
-export type TraitKey = Exclude<keyof PersonalityScores, 'summary'>
-
-export const TRAIT_ORDER: TraitKey[] = [
+export const TRAIT_ORDER: Trait[] = [
   'openness',
   'conscientiousness',
   'extraversion',
@@ -20,7 +18,7 @@ type TraitMeta = {
   high: string
 }
 
-export const TRAIT_META: Record<TraitKey, TraitMeta> = {
+export const TRAIT_META: Record<Trait, TraitMeta> = {
   openness: {
     name: 'Offenheit',
     what: 'wie stark dich Neues, Ungewohntes und Komplexes anzieht',

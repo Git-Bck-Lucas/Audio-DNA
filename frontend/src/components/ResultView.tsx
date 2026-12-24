@@ -7,6 +7,7 @@ import {
   evidenceSentence,
   levelWord,
 } from '../content/traits'
+import type { TestScores } from '../testScores'
 import { Fold } from './Fold'
 import { SourceList } from './SourceList'
 import './ResultView.css'
@@ -19,6 +20,9 @@ const MODE_LABEL: Record<Mode, string> = {
 type Props = {
   result: AnalysisResult['result']
   mode: Mode
+  testScores: TestScores | null
+  /** Fehlt, wenn es keinen Test gibt oder er schon gemacht ist. */
+  onStartTest?: () => void
   onRestart: () => void
 }
 
@@ -30,7 +34,7 @@ type Props = {
  * Die Abschnitte sind bewusst nicht durchnummeriert: hier wird nichts abgearbeitet,
  * die Nummern lasen sich nur wie ein Formular.
  */
-export function ResultView({ result, mode, onRestart }: Props) {
+export function ResultView({ result, mode, testScores, onStartTest, onRestart }: Props) {
   const { personality, sources, analysis_details, diversity } = result
 
   return (
@@ -85,6 +89,13 @@ export function ResultView({ result, mode, onRestart }: Props) {
             Der Punkt zeigt, wo du auf der Skala liegst. Je unschärfer er ist, desto dünner ist die
             Forschungslage zu diesem Merkmal. Die Lage ist dann eine Richtung, keine Messung.
           </p>
+          {testScores && (
+            <p className="small report__legend report__legend--test">
+              Der Ring ist dein Testergebnis. Beide Skalen sind verschieden geeicht: Die Mitte heißt
+              beim Test „teils, teils“, bei der Musik oft nur „dazu lässt sich nichts sagen“. Achte also
+              auf die Richtung, nicht auf kleine Abstände.
+            </p>
+          )}
         </div>
 
         {TRAIT_ORDER.map((trait) => {
@@ -100,7 +111,19 @@ export function ResultView({ result, mode, onRestart }: Props) {
                 </div>
                 <p className="trait__what">{meta.what}</p>
 
-                <Scale score={score} confidence={confidence} low={meta.low} high={meta.high} />
+                <Scale
+                  score={score}
+                  testScore={testScores?.[trait]}
+                  confidence={confidence}
+                  low={meta.low}
+                  high={meta.high}
+                />
+                {testScores && (
+                  <p className="trait__compare">
+                    Musik <strong>{score.toFixed(2)}</strong> · Test{' '}
+                    <strong>{testScores[trait].toFixed(2)}</strong>
+                  </p>
+                )}
 
                 <p className="trait__why">
                   <strong>{levelWord(score)}.</strong> {evidenceSentence(confidence)} {reasoning}
@@ -110,6 +133,20 @@ export function ResultView({ result, mode, onRestart }: Props) {
           )
         })}
       </section>
+
+      {onStartTest && (
+        <section className="report__section col">
+          <p className="label">Freiwillig</p>
+          <h2 className="report__test-title">Stimmt das? Mach den Vergleich</h2>
+          <p className="lead">
+            Mit einem echten Big-Five-Test siehst du, wie nah die Schätzung aus deiner Musik an deiner
+            eigenen Einschätzung liegt. Er dauert etwa fünf Minuten.
+          </p>
+          <button className="btn btn--ghost" onClick={onStartTest}>
+            Test machen
+          </button>
+        </section>
+      )}
 
       <SourceList sources={sources} mode={mode} />
 
@@ -139,11 +176,13 @@ function Stat({ value, label }: { value: number; label: string }) {
  */
 function Scale({
   score,
+  testScore,
   confidence,
   low,
   high,
 }: {
   score: number
+  testScore?: number
   confidence: TraitScore['confidence']
   low: string
   high: string
@@ -159,6 +198,9 @@ function Scale({
           <span className="scale__band" style={{ left: `${percent}%`, width: `${bandWidth}%` }} />
         )}
         <span className="scale__dot" style={{ left: `${percent}%` }} />
+        {testScore !== undefined && (
+          <span className="scale__ring" style={{ left: `${testScore * 100}%` }} />
+        )}
       </div>
       <p className="scale__poles">
         <span>{low}</span>
