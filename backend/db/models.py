@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text
+from sqlalchemy import CheckConstraint, Column, Integer, String, DateTime, ForeignKey, Text
 from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from pgvector.sqlalchemy import Vector
 from datetime import datetime, timezone
@@ -37,3 +37,21 @@ class Chunks(Base):
     # oder zu keiner (dann leere Liste) -> Postgres-ARRAY, filterbar per "wert = ANY(spalte)".
     dimensions = Column(ARRAY(String), nullable=False, default=list)
     traits = Column(ARRAY(String), nullable=False, default=list)
+
+
+class AccessRequest(Base):
+    """Anfrage auf einen der 5 Plaetze im Spotify Development Mode."""
+    __tablename__ = "access_requests"
+    __table_args__ = (
+        # Die Datenbank lehnt Tippfehler im Status ab, nicht erst die Admin-Seite.
+        CheckConstraint("status IN ('open', 'active', 'removed')", name="ck_access_requests_status"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    # Verschluesselt wie die Tokens: Spaeter haengt die Anfrage an einem User und damit an
+    # dessen Analysen. Im Klartext stuende neben jedem Persoenlichkeitsprofil ein Name.
+    name = Column(EncryptedString, nullable=False)
+    email = Column(EncryptedString, nullable=False)
+    # open = wartet, active = im Spotify-Dashboard eingetragen, removed = Platz wieder frei
+    status = Column(String, nullable=False, default="open")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
