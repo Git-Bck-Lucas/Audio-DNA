@@ -13,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 from backend.api.dependencies import get_admin_user, get_current_user
 from backend.api.v1.admin import SPOTIFY_PLACES, router
 from backend.config import settings
-from backend.db.models import AccessRequest, Analysis, User
+from backend.db.models import AccessRequest, Analysis, StudyResponse, User
 from backend.db.session import get_db
 from backend.main import app
 from backend.services.pseudonymization import hash_spotify_id
@@ -34,7 +34,7 @@ def db(monkeypatch):
     engine = create_engine(
         "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
     )
-    for model in (User, Analysis, AccessRequest):
+    for model in (User, Analysis, AccessRequest, StudyResponse):
         model.__table__.create(engine)
     with Session(engine) as session:
         app.dependency_overrides[get_db] = lambda: session

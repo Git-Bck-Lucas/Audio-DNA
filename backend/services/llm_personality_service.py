@@ -1,3 +1,5 @@
+import hashlib
+
 from anthropic import Anthropic
 from backend.config import settings
 import json
@@ -191,6 +193,12 @@ def build_system_prompt(mode: Mode) -> str:
     """
 
 
+def prompt_version(mode: Mode) -> str:
+    """Kurzer Fingerabdruck des Prompts. Aendert sich von selbst mit jeder Prompt-Aenderung,
+    eine Nummer von Hand wuerde man irgendwann vergessen."""
+    return hashlib.sha256(build_system_prompt(mode).encode()).hexdigest()[:12]
+
+
 def build_user_message(grounding_context: str, music_profile: dict) -> str:
     return f"""
     <retrieved_literature>
@@ -259,6 +267,7 @@ def analyze_personality_with_llm(
         return {
             **scores.model_dump(),
             "mode": mode,
+            "prompt_version": prompt_version(mode),
             "api_usage": {
                 "model": MODEL,
                 "input_tokens": input_tokens,

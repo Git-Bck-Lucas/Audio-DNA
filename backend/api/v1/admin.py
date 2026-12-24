@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.api.dependencies import get_admin_user, is_admin
-from backend.api.v1.schemas import AccessRequestOut, LinkIn, LoginOut, PersonIn
+from backend.api.v1.schemas import AccessRequestOut, LinkIn, LoginOut, PersonIn, StudyEntryOut
 from backend.db.models import AccessRequest
 from backend.db.repository import (
     activate_access_request,
@@ -19,6 +19,7 @@ from backend.db.repository import (
     has_current_access_request,
     link_access_request,
     list_access_requests,
+    list_study_responses,
     list_unlinked_users,
     remove_access_request,
 )
@@ -152,3 +153,24 @@ def delete(request_id: int, db: Session = Depends(get_db)) -> None:
     if access_request.status != "removed":
         raise HTTPException(status_code=409, detail="wrong_status")
     delete_access_request(db, access_request)
+
+
+@router.get("/study")
+def get_study(db: Session = Depends(get_db)) -> list[StudyEntryOut]:
+    """Testantworten neben App-Werten und Musikprofil, um daraus fuer den Prompt zu lernen."""
+    return [
+        StudyEntryOut(
+            id=response.id,
+            instrument=response.instrument,
+            answers=response.answers,
+            app_scores=response.app_scores,
+            mode=response.mode,
+            model=response.model,
+            prompt_version=response.prompt_version,
+            before_result=response.before_result,
+            music=None if analysis is None else {
+                key: value for key, value in analysis.result.items() if key not in ("personality", "sources")
+            },
+        )
+        for response, analysis in list_study_responses(db)
+    ]
