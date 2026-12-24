@@ -2,7 +2,7 @@
 
 **AI-powered Big Five personality analysis from Spotify listening data, grounded in music-psychology research via RAG.**
 
-🔗 **Live**: [audiodna.lucas-beck.de](https://audiodna.lucas-beck.de). Spotify is in Development Mode, so only manually whitelisted accounts can log in. Want to try your own? Email your name and Spotify account email to kontakt@lucas-beck.de and you'll be added. See [Known Limitations](#-known-limitations--roadmap) for why.
+🔗 **Live**: [audiodna.lucas-beck.de](https://audiodna.lucas-beck.de). Spotify is in Development Mode, so only manually whitelisted accounts can log in. Want to try your own? Request access with the form on the site. See [Known Limitations](#-known-limitations--roadmap) for why.
 
 📹 **Demo video**: [youtu.be/L6XVxHRaapA](https://youtu.be/L6XVxHRaapA)
 
@@ -140,7 +140,7 @@ Full writeup of what was found and why each fix works: see the [Case Study](CASE
 
 Honest gaps, not hidden ones:
 
-- **Spotify Development Mode**: the app is capped at 5 manually-whitelisted testers. Spotify's Developer Policy restricts using user data for profiling/ML purposes, exactly what this app does. So Extended Quota was a deliberate non-goal rather than a rejected application. Email me (see top) if you want to be added.
+- **Spotify Development Mode**: the app is capped at 5 manually-whitelisted testers. Spotify's Developer Policy restricts using user data for profiling/ML purposes, exactly what this app does. So Extended Quota was a deliberate non-goal rather than a rejected application. Request access with the form on the site if you want to be added.
 - **No self-service data deletion yet**: deletion happens manually on request (see [Privacy Policy](https://audiodna.lucas-beck.de/datenschutz.html)); a `DELETE /me` endpoint is the natural next step
 - **RAG corpus is intentionally small** (6 papers): expanding it would broaden genre coverage but wouldn't fix the low predictability of Conscientiousness/Agreeableness/Neuroticism. That's a limitation of the underlying research, not of retrieval
 - **No observability yet**: individual LLM calls aren't traced (prompt, retrieved context, cost) beyond aggregate cost logging. Langfuse tracing + LLM-as-a-judge evals are the planned next step

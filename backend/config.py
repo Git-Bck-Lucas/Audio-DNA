@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     COOKIE_SECURE: bool = False
     USER_ID_HASH_SECRET: str
+    # Mailversand ueber Zoho. Ohne Zugangsdaten laeuft die App normal weiter, sie
+    # verschickt dann nur keine Mails (lokal, in der CI, vor dem Einrichten).
+    SMTP_HOST: str = "smtppro.zoho.eu"
+    SMTP_PORT: int = 587  # Hetzner sperrt 25 und 465
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    MAIL_ADDRESS: str = "kontakt@lucas-beck.de"  # Absender, und Empfaenger der Hinweise an mich
     ENABLE_API_DOCS: bool = False
     
     class Config:

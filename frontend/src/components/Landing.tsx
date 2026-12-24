@@ -1,5 +1,6 @@
 import heroLarge from '../assets/hero.webp'
 import heroSmall from '../assets/hero-750.webp'
+import { AccessForm } from './AccessForm'
 import { DemoVideo } from './DemoVideo'
 import './Landing.css'
 
@@ -50,11 +51,12 @@ export function Landing({ onLogin, notRegistered }: Props) {
             Login mit Spotify
           </button>
           {notRegistered && (
-            <div className="hero__hint" role="alert">
-              <strong>Dein Spotify-Account ist noch nicht freigeschaltet.</strong> Die App läuft im
-              Spotify Development Mode, deshalb trage ich jeden Account einzeln ein. Schick mir
-              deinen Namen und deine Spotify-E-Mail an{' '}
-              <a href="mailto:kontakt@lucas-beck.de">kontakt@lucas-beck.de</a>.
+            <div className="hero__hint">
+              <div role="alert">
+                <strong>Dein Spotify-Account ist noch nicht freigeschaltet.</strong> Spotify erlaubt
+                mir nur wenige Nutzer, deshalb trage ich jeden Account einzeln ein.
+              </div>
+              <AccessForm />
             </div>
           )}
         </div>
@@ -75,13 +77,19 @@ export function Landing({ onLogin, notRegistered }: Props) {
       <div className="demo">
         <p className="label demo__label">Demo</p>
         <DemoVideo />
-        <p className="small demo__note">
-          Die App läuft im Spotify Development Mode, nur eingetragene Test-Accounts können sich
-          einloggen. Willst du deine eigene Analyse sehen? Schick mir kurz deinen Namen und deine
-          Spotify-E-Mail an <a href="mailto:kontakt@lucas-beck.de">kontakt@lucas-beck.de</a>, dann
-          trage ich dich ein.
-        </p>
       </div>
+
+      {/* Nach einem abgelehnten Login steht das Formular schon oben im Hinweis. */}
+      {!notRegistered && (
+        <section className="request">
+          <h2>Willst du deine eigene Analyse sehen?</h2>
+          <p>
+            Spotify erlaubt mir nur wenige Nutzer, deshalb trage ich jeden Account einzeln ein. Frag
+            hier einen Platz an, dann schalte ich dich frei.
+          </p>
+          <AccessForm />
+        </section>
+      )}
     </>
   )
 }
