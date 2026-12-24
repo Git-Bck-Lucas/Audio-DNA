@@ -4,9 +4,12 @@ import {
   addPerson,
   ConflictError,
   fetchAccessRequests,
+  fetchUnlinkedLogins,
   InvalidInputError,
+  linkLogin,
   removeRequest,
   type AccessRequestEntry,
+  type UnlinkedLogin,
 } from '../api/client'
 import { Notice } from './Notice'
 import './AccessForm.css'
@@ -19,11 +22,12 @@ const DASHBOARD_URL = 'https://developer.spotify.com/dashboard'
 type State =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'ready'; requests: AccessRequestEntry[] }
+  | { status: 'ready'; requests: AccessRequestEntry[]; logins: UnlinkedLogin[]; loadedAt: number }
 
 async function loadState(): Promise<State> {
   try {
-    return { status: 'ready', requests: await fetchAccessRequests() }
+    const [requests, logins] = await Promise.all([fetchAccessRequests(), fetchUnlinkedLogins()])
+    return { status: 'ready', requests, logins, loadedAt: Date.now() }
   } catch {
     return { status: 'failed' }
   }
@@ -32,6 +36,7 @@ async function loadState(): Promise<State> {
 const CONFLICT_MESSAGES: Record<string, string> = {
   no_place_free: 'Alle Plätze sind belegt. Entferne zuerst jemanden.',
   already_known: 'Diese Adresse steht schon in der Liste.',
+  login_not_available: 'Dieser Login gehört schon zu jemand anderem.',
   wrong_status: 'Das hat sich schon geändert. Hier ist der aktuelle Stand.',
 }
 
@@ -59,10 +64,11 @@ type ListProps = {
   title: string
   empty: string
   requests: AccessRequestEntry[]
+  details?: (request: AccessRequestEntry) => ReactNode
   actions?: (request: AccessRequestEntry) => ReactNode
 }
 
-function RequestList({ title, empty, requests, actions }: ListProps) {
+function RequestList({ title, empty, requests, details, actions }: ListProps) {
   return (
     <section className="admin__section">
       <h2 className="label">{title}</h2>
@@ -76,6 +82,7 @@ function RequestList({ title, empty, requests, actions }: ListProps) {
                 <div>{request.name}</div>
                 <div className="admin__email">{request.email}</div>
                 <div className="small">{dateLine(request)}</div>
+                {details?.(request)}
               </div>
               {actions && <div className="admin__actions">{actions(request)}</div>}
             </li>
@@ -83,6 +90,49 @@ function RequestList({ title, empty, requests, actions }: ListProps) {
         </ol>
       )}
     </section>
+  )
+}
+
+type UsageProps = {
+  request: AccessRequestEntry
+  logins: UnlinkedLogin[]
+  busy: boolean
+  onLink: (userId: number | null) => void
+}
+
+/** Hat die Person ihren Platz schon genutzt? Das wissen wir erst, wenn der Login zugeordnet ist. */
+function Usage({ request, logins, busy, onLink }: UsageProps) {
+  if (request.linked) {
+    return (
+      <div className="small">
+        {request.first_analysis_at
+          ? `erste Analyse am ${formatDate(request.first_analysis_at)}`
+          : 'seit der Freischaltung keine Analyse'}
+        {' · '}
+        <button className="btn btn--text admin__unlink" disabled={busy} onClick={() => onLink(null)}>
+          Zuordnung lösen
+        </button>
+      </div>
+    )
+  }
+  if (logins.length === 0) return <div className="small">noch kein Login zugeordnet</div>
+  return (
+    <select
+      className="admin__select"
+      aria-label={`Login von ${request.name} zuordnen`}
+      value=""
+      disabled={busy}
+      onChange={(event) => onLink(Number(event.target.value))}
+    >
+      <option value="" disabled>
+        Login zuordnen …
+      </option>
+      {logins.map((login) => (
+        <option key={login.user_id} value={login.user_id}>
+          {login.display_name ?? 'Name unbekannt'}, erster Login am {formatDate(login.first_login_at)}
+        </option>
+      ))}
+    </select>
   )
 }
 
@@ -118,9 +168,12 @@ export function AdminPage({ onBack }: Props) {
   }
 
   function handleRemove(request: AccessRequestEntry) {
+    const tokens = request.linked
+      ? 'Die gespeicherten Spotify-Tokens werden gelöscht.'
+      : 'Achtung: Der Login ist nicht zugeordnet, deshalb bleiben die Spotify-Tokens gespeichert.'
     const question =
       request.status === 'active'
-        ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei.`
+        ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei. ${tokens}`
         : `Anfrage von ${request.name} ablehnen?`
     if (window.confirm(question)) void run(() => removeRequest(request.id))
   }
@@ -148,8 +201,14 @@ export function AdminPage({ onBack }: Props) {
   const withStatus = (status: AccessRequestEntry['status']) =>
     state.requests.filter((request) => request.status === status)
   const active = withStatus('active')
+  const waiting = withStatus('open')
   const removed = withStatus('removed')
   const full = active.length >= SPOTIFY_PLACES
+  // Getauscht wird nur, wenn der Platz auch gebraucht wird.
+  const isReplaceable = (request: AccessRequestEntry) =>
+    waiting.length > 0 &&
+    request.replaceable_from !== null &&
+    Date.parse(request.replaceable_from) <= state.loadedAt
 
   return (
     <main className="admin col appear">
@@ -178,17 +237,28 @@ export function AdminPage({ onBack }: Props) {
         title="Freigeschaltet"
         empty="Gerade hat niemand einen Platz."
         requests={active}
+        details={(request) => (
+          <Usage
+            request={request}
+            logins={state.logins}
+            busy={busy}
+            onLink={(userId) => void run(() => linkLogin(request.id, userId))}
+          />
+        )}
         actions={(request) => (
-          <button className="btn btn--text" disabled={busy} onClick={() => handleRemove(request)}>
-            Entfernt
-          </button>
+          <>
+            {isReplaceable(request) && <span className="chip">ersetzbar</span>}
+            <button className="btn btn--text" disabled={busy} onClick={() => handleRemove(request)}>
+              Entfernt
+            </button>
+          </>
         )}
       />
 
       <RequestList
         title="Warteschlange"
         empty="Gerade wartet niemand."
-        requests={withStatus('open')}
+        requests={waiting}
         actions={(request) => (
           <>
             <button

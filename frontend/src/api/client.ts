@@ -138,16 +138,26 @@ export type AccessRequestEntry = {
   created_at: string
   activated_at: string | null
   removed_at: string | null
+  linked: boolean
+  first_analysis_at: string | null
+  replaceable_from: string | null
 }
 
-export async function fetchAccessRequests(): Promise<AccessRequestEntry[]> {
-  const response = await fetch(`${API_BASE_URL}/admin/access-requests`, {
-    credentials: 'include',
-  })
-  if (!response.ok) throw new Error(`GET /admin/access-requests failed: ${response.status}`)
+export type UnlinkedLogin = {
+  user_id: number
+  display_name: string | null
+  first_login_at: string
+}
+
+async function getAdmin<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}/admin${path}`, { credentials: 'include' })
+  if (!response.ok) throw new Error(`GET /admin${path} failed: ${response.status}`)
 
   return response.json()
 }
+
+export const fetchAccessRequests = () => getAdmin<AccessRequestEntry[]>('/access-requests')
+export const fetchUnlinkedLogins = () => getAdmin<UnlinkedLogin[]>('/logins')
 
 /** Das Backend hat abgelehnt. reason ist ein Kuerzel wie "no_place_free". */
 export class ConflictError extends Error {
@@ -173,6 +183,9 @@ async function postAdmin(path: string, body?: object): Promise<void> {
 
 export const activateRequest = (id: number) => postAdmin(`/${id}/activate`)
 export const removeRequest = (id: number) => postAdmin(`/${id}/remove`)
+/** userId null loest die Zuordnung wieder. */
+export const linkLogin = (id: number, userId: number | null) =>
+  postAdmin(`/${id}/link`, { user_id: userId })
 export const addPerson = (name: string, email: string) => postAdmin('', { name, email })
 
 export async function logout(): Promise<void> {
