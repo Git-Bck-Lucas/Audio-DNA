@@ -1,4 +1,6 @@
 from unittest.mock import patch, MagicMock
+import pytest
+
 from backend.services.llm_personality_service import analyze_personality_with_llm
 from backend.api.v1.schemas import PersonalityScores, TraitScore
 
@@ -34,7 +36,7 @@ def test_analyze_personality_with_llm(mock_client):
 
     # Mock Claude API Response. Structured Outputs: parse() liefert parsed_output als
     # validierte PersonalityScores-Instanz.
-    mock_message = MagicMock()
+    mock_message = MagicMock(stop_reason="end_turn")
     mock_message.parsed_output = PersonalityScores(
         openness=TraitScore(score=0.8, confidence="high", reasoning="Test reasoning"),
         conscientiousness=TraitScore(score=0.6, confidence="low", reasoning="Test reasoning"),
@@ -64,4 +66,16 @@ def test_analyze_personality_with_llm(mock_client):
     assert result["mode"] == "science"  # Default-Modus, wenn nicht übergeben
     assert result["api_usage"]["input_tokens"] == 500
     assert result["api_usage"]["output_tokens"] == 100
-    assert result["api_usage"]["estimated_cost_usd"] == round(500 * 0.000005 + 100 * 0.000025, 6)
+    assert result["api_usage"]["estimated_cost_usd"] == round(500 * 0.000004 + 100 * 0.00002, 6)
+
+
+@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens", "schema_enforcement_failed"])
+@patch('backend.services.llm_personality_service.client')
+def test_incomplete_answer_is_an_error(mock_client, stop_reason):
+    """Kommt mit Status 200 zurueck und darf nicht als Ergebnis gespeichert werden."""
+    mock_client.messages.parse.return_value = MagicMock(stop_reason=stop_reason)
+    features = MagicMock()
+    features.__getitem__.return_value = 1
+
+    with pytest.raises(RuntimeError, match=stop_reason):
+        analyze_personality_with_llm([], 0.5, [], features, features, features, "")

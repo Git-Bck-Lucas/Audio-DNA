@@ -62,7 +62,7 @@ def add_analysis(db, user: User) -> int:
     analysis = Analysis(user_id=user.id, result={
         "personality": {
             **{t: {"score": 0.6, "confidence": "low", "reasoning": "geheim"} for t in TRAITS},
-            "mode": "lucas", "prompt_version": "abc", "api_usage": {"model": "claude-opus-5"},
+            "mode": "lucas", "prompt_version": "abc", "api_usage": {"model": "claude-opus-5-6"},
         },
         "sources": [], "analysis_details": {"top_artists": ["Björk"], "genres_found": ["trip hop"]},
     })
@@ -90,7 +90,7 @@ async def test_answers_are_saved_with_app_scores(db):
 
     row = db.query(StudyResponse).one()
     assert row.app_scores == {t: 0.6 for t in TRAITS}
-    assert (row.instrument, row.mode, row.model, row.prompt_version) == ("Testbogen", "lucas", "claude-opus-5", "abc")
+    assert (row.instrument, row.mode, row.model, row.prompt_version) == ("Testbogen", "lucas", "claude-opus-5-6", "abc")
     assert row.before_result is True
 
 

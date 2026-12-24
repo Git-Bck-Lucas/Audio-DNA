@@ -10,9 +10,9 @@ from backend.api.v1.schemas import PersonalityScores, Mode
 
 client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
-# Opus 5 denkt standardmäßig mit. Thinking-Tokens zählen als Output-Tokens, also
+# Opus 5.6 denkt immer mit. Thinking-Tokens zählen als Output-Tokens, also
 # gegen max_tokens und gegen die Kosten -- deshalb 8000 statt der früheren 2048.
-MODEL = "claude-opus-5"
+MODEL = "claude-opus-5-6"
 MAX_TOKENS = 8000
 EFFORT = "medium"
 
@@ -253,11 +253,15 @@ def analyze_personality_with_llm(
         input_tokens = message.usage.input_tokens
         output_tokens = message.usage.output_tokens
         
-        input_costs = input_tokens * 0.000005
-        output_costs = output_tokens * 0.000025
+        input_costs = input_tokens * 0.000004
+        output_costs = output_tokens * 0.00002
         total_costs = input_costs + output_costs
         logger.info(f"Cost: {total_costs}")
         
+        # Abgelehnt oder abgeschnitten kommt als normale Antwort zurueck, nur ohne brauchbares Ergebnis.
+        if message.stop_reason != "end_turn":
+            raise RuntimeError(f"Kein vollstaendiges Ergebnis, stop_reason={message.stop_reason}")
+
         scores = message.parsed_output
         scores.summary = _fix_literal_escapes(scores.summary)
         for trait in ("openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"):
