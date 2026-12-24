@@ -42,6 +42,16 @@ def db(monkeypatch):
         app.dependency_overrides.clear()
 
 
+@pytest.fixture(autouse=True)
+def mails():
+    """Immer ersetzt, damit Tests nie echte Mails verschicken."""
+    with (
+        patch("backend.api.v1.admin.send_access_granted", return_value=True) as granted,
+        patch("backend.api.v1.admin.send_access_ended", return_value=True) as ended,
+    ):
+        yield MagicMock(granted=granted, ended=ended)
+
+
 def login_as(spotify_id: str) -> None:
     """Ersetzt nur den Login. Die Admin-Pruefung selbst laeuft echt."""
     user = MagicMock(
@@ -139,7 +149,7 @@ async def test_me_tells_frontend_who_is_admin(_, spotify_id, expected):
 
 
 @pytest.mark.asyncio
-async def test_activate_and_remove(db):
+async def test_activate_and_remove(db, mails):
     login_as("admin-id")
     request_id = add(db, "Anna")
 
@@ -147,31 +157,50 @@ async def test_activate_and_remove(db):
     assert active["status"] == "active"
     assert active["activated_at"] is not None
     assert active["removed_at"] is None
+    assert active["mail_sent"] is True
+    mails.granted.assert_called_once_with("Anna", "Anna@example.com")
+    mails.ended.assert_not_called()
 
     removed = (await post(f"/{request_id}/remove")).json()
     assert removed["status"] == "removed"
     assert removed["removed_at"] is not None
+    mails.ended.assert_called_once_with("Anna", "Anna@example.com")
 
 
 @pytest.mark.asyncio
-async def test_waiting_request_can_be_declined(db):
+async def test_waiting_request_can_be_declined_without_mail(db, mails):
     login_as("admin-id")
     request_id = add(db, "Spam")
 
-    assert (await post(f"/{request_id}/remove")).json()["status"] == "removed"
+    declined = (await post(f"/{request_id}/remove")).json()
+    assert (declined["status"], declined["mail_sent"]) == ("removed", None)
+    mails.ended.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_failed_mail_is_reported_but_change_stays(db, mails):
+    mails.granted.return_value = False
+    login_as("admin-id")
+    request_id = add(db, "Anna")
+
+    response = (await post(f"/{request_id}/activate")).json()
+
+    assert (response["status"], response["mail_sent"]) == ("active", False)
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("status, action", [
     ("active", "activate"), ("removed", "activate"), ("removed", "remove"),
 ])
-async def test_wrong_status_changes_nothing(db, status, action):
+async def test_wrong_status_changes_nothing(db, mails, status, action):
     """Zum Beispiel ein Doppelklick oder ein alter Browser-Tab."""
     login_as("admin-id")
     request_id = add(db, "Anna", status)
 
     assert (await post(f"/{request_id}/{action}")).status_code == 409
     assert db.get(AccessRequest, request_id).status == status
+    mails.granted.assert_not_called()
+    mails.ended.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -190,7 +219,7 @@ async def test_sixth_person_is_rejected(db):
 
 
 @pytest.mark.asyncio
-async def test_add_person_is_active_immediately(db):
+async def test_add_person_is_active_immediately_without_mail(db, mails):
     login_as("admin-id")
     person = {"name": "Ben", "email": "ben@example.com"}
 
@@ -201,6 +230,7 @@ async def test_add_person_is_active_immediately(db):
     assert first.json()["status"] == "active"
     assert first.json()["activated_at"] is not None
     assert (second.status_code, second.json()["detail"]) == (409, "already_known")
+    mails.granted.assert_not_called()
 
 
 @pytest.mark.asyncio

@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from backend.config import settings
-from backend.services.mail_service import notify_new_request
+from backend.services.mail_service import notify_new_request, send_access_ended, send_access_granted
 
 
 @pytest.fixture
@@ -46,3 +46,17 @@ def test_failure_does_not_crash(mock_smtp, smtp_login, error):
     mock_smtp.side_effect = error
 
     notify_new_request("Anna", "anna@example.com")
+
+    # Der Admin erfaehrt davon ueber den Rueckgabewert.
+    assert send_access_granted("Anna", "anna@example.com") is False
+
+
+@pytest.mark.parametrize("send", [send_access_granted, send_access_ended])
+@patch("backend.services.mail_service.smtplib.SMTP")
+def test_person_gets_mail_with_link(mock_smtp, smtp_login, send):
+    assert send("Anna", "anna@example.com") is True
+
+    message = mock_smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
+    assert message["To"] == "anna@example.com"
+    assert "Hallo Anna" in message.get_content()
+    assert settings.FRONTEND_URL in message.get_content()

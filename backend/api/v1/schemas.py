@@ -43,8 +43,9 @@ class PersonIn(BaseModel):
     # Keine Zeilenumbrueche: Der Name landet spaeter in einer Mail an mich.
     name: str = Field(min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
     # Nur die grobe Form. Ob die Adresse zu einem Spotify-Account gehoert, zeigt sich
-    # erst beim Eintragen im Dashboard.
-    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    # erst beim Eintragen im Dashboard. Ohne Komma und Co., weil wir an die Adresse Mails
+    # schicken und daraus nie mehrere Empfaenger werden duerfen.
+    email: str = Field(max_length=254, pattern=r"^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$")
 
     model_config = {"str_strip_whitespace": True}
 
@@ -69,6 +70,8 @@ class AccessRequestOut(BaseModel):
     first_analysis_at: datetime | None
     # Nur bei active: ab dann darf der Platz an jemand anderen gehen
     replaceable_from: datetime | None
+    # Nur direkt nach Freischalten oder Beenden: Ging die Mail an die Person raus?
+    mail_sent: bool | None = None
 
 
 class LoginOut(BaseModel):

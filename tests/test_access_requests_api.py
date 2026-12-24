@@ -94,6 +94,8 @@ async def test_bot_is_ignored_with_same_answer(db, mock_notify):
     {"name": "   "},
     {"name": "Anna\nBcc: x@example.com"},
     {"email": "anna"},
+    {"email": "anna@example.com,ben@example.com"},
+    {"email": "anna,ben@example.com"},
     {"email": "anna@example.com\nBcc: x@example.com"},
 ])
 async def test_invalid_input_is_rejected(db, bad):

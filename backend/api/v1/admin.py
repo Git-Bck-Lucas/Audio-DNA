@@ -22,6 +22,7 @@ from backend.db.repository import (
     remove_access_request,
 )
 from backend.db.session import get_db
+from backend.services.mail_service import send_access_ended, send_access_granted
 from backend.services.place_rules import replaceable_from
 from backend.services.spotify_auth_service import load_display_name
 
@@ -86,7 +87,10 @@ def get_unlinked_logins(db: Session = Depends(get_db)) -> list[LoginOut]:
 
 @router.post("/access-requests", status_code=201)
 def add_person(data: PersonIn, db: Session = Depends(get_db)) -> AccessRequestOut:
-    """Traegt jemanden nach, der im Dashboard schon steht, aber nie angefragt hat."""
+    """Traegt jemanden nach, der im Dashboard schon steht, aber nie angefragt hat.
+
+    Ohne Mail, denn die Person hat ihren Zugang ja schon.
+    """
     # Anders als beim oeffentlichen Formular darf die Antwort hier verraten, dass es die
     # Adresse schon gibt. Der Admin sieht sie ohnehin.
     if has_current_access_request(db, data.email):
@@ -102,7 +106,11 @@ def activate(request_id: int, db: Session = Depends(get_db)) -> AccessRequestOut
     if access_request.status != "open":
         raise HTTPException(status_code=409, detail="wrong_status")
     _require_free_place(db)
-    return _to_out(db, activate_access_request(db, access_request))
+    out = _to_out(db, activate_access_request(db, access_request))
+    # Erst speichern, dann schreiben. Und hier anders als beim Formular vor der Antwort,
+    # damit der Admin sofort sieht, wenn die Mail nicht rausging.
+    out.mail_sent = send_access_granted(out.name, out.email)
+    return out
 
 
 @router.post("/access-requests/{request_id}/remove")
@@ -111,7 +119,12 @@ def remove(request_id: int, db: Session = Depends(get_db)) -> AccessRequestOut:
     access_request = _get_or_404(db, request_id)
     if access_request.status == "removed":
         raise HTTPException(status_code=409, detail="wrong_status")
-    return _to_out(db, remove_access_request(db, access_request))
+    had_access = access_request.status == "active"
+    out = _to_out(db, remove_access_request(db, access_request))
+    # Abgelehnte Anfragen bekommen keine Mail, oft ist es Spam mit fremder Adresse.
+    if had_access:
+        out.mail_sent = send_access_ended(out.name, out.email)
+    return out
 
 
 @router.post("/access-requests/{request_id}/link")
