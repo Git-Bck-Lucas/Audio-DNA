@@ -52,7 +52,7 @@ async def test_request_is_saved(db, mock_notify):
     assert response.status_code == 202
     saved = db.query(AccessRequest).one()
     assert (saved.name, saved.email, saved.status) == ("Anna", "anna@example.com", "open")
-    mock_notify.assert_called_once_with("Anna", "anna@example.com")
+    mock_notify.assert_called_once_with()
 
 
 @pytest.mark.asyncio

@@ -31,6 +31,6 @@ def request_access(
         create_access_request(db, data.name, data.email)
         # Erst nach der Antwort verschicken. Sonst dauerte sie nur bei neuen Adressen
         # laenger, und die Wartezeit verriete, was die gleiche Antwort verbergen soll.
-        background.add_task(notify_new_request, data.name, data.email)
+        background.add_task(notify_new_request)
         logger.info("Neue Zugangsanfrage gespeichert")
     return {"status": "received"}

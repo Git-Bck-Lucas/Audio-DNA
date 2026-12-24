@@ -40,7 +40,7 @@ class PersonalityScores(BaseModel):
 
 
 class PersonIn(BaseModel):
-    # Keine Zeilenumbrueche: Der Name landet spaeter in einer Mail an mich.
+    # Keine Zeilenumbrueche: Der Name landet spaeter in einer Mail.
     name: str = Field(min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
     # Nur die grobe Form. Ob die Adresse zu einem Spotify-Account gehoert, zeigt sich
     # erst beim Eintragen im Dashboard. Ohne Komma und Co., weil wir an die Adresse Mails

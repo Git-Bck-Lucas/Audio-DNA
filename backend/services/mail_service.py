@@ -8,7 +8,6 @@ from backend.services.place_rules import AFTER_ANALYSIS, WITHOUT_ANALYSIS
 
 logger = logging.getLogger("audio_dna.mail")
 
-DASHBOARD_URL = "https://developer.spotify.com/dashboard"
 SPOTIFY_APPS_URL = "https://www.spotify.com/account/apps/"
 
 
@@ -41,16 +40,19 @@ def _send(to: str, subject: str, body: str) -> bool:
     return True
 
 
-def notify_new_request(name: str, email: str) -> None:
-    """Sagt mir Bescheid, dass jemand auf einen Platz wartet."""
+def notify_new_request() -> None:
+    """Sagt mir Bescheid, dass jemand auf einen Platz wartet.
+
+    Bewusst ohne Name und Adresse. Sonst laegen sie auch im Postfach und muessten dort
+    nach Ablauf der Fristen von Hand geloescht werden.
+    """
     _send(
         to=settings.MAIL_ADDRESS,
         subject="Audio DNA: neue Zugangsanfrage",
         body=(
             "Jemand möchte Audio DNA ausprobieren.\n\n"
-            f"Name: {name}\n"
-            f"Spotify-Mail: {email}\n\n"
-            f"Im Dashboard unter User Management eintragen:\n{DASHBOARD_URL}\n"
+            "Wer es ist, steht in der Verwaltung (einloggen, dann unten auf Verwaltung):\n"
+            f"{settings.FRONTEND_URL}\n"
         ),
     )
 
