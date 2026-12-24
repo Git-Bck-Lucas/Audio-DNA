@@ -1,6 +1,6 @@
 """Verwaltung: Nur der Admin kommt hinein."""
 from datetime import datetime, timezone
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -34,13 +34,15 @@ def db(monkeypatch):
 
 def login_as(spotify_id: str) -> None:
     """Ersetzt nur den Login. Die Admin-Pruefung selbst laeuft echt."""
-    user = MagicMock(spotify_id_hash=hash_spotify_id(spotify_id))
+    user = MagicMock(
+        spotify_id_hash=hash_spotify_id(spotify_id), created_at=datetime(2026, 12, 1, tzinfo=timezone.utc)
+    )
     app.dependency_overrides[get_current_user] = lambda: user
 
 
-async def get():
+async def get(url: str = URL):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        return await client.get(URL)
+        return await client.get(url)
 
 
 @pytest.mark.asyncio
@@ -86,3 +88,11 @@ def test_every_admin_route_is_protected():
     assert router.routes
     for route in router.routes:
         assert get_admin_user in [d.call for d in route.dependant.dependencies], route.path
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("spotify_id, expected", [("admin-id", True), ("jemand-anderes", False)])
+@patch("backend.api.v1.spotify.get_valid_access_token", side_effect=Exception("kein Spotify im Test"))
+async def test_me_tells_frontend_who_is_admin(_, spotify_id, expected):
+    login_as(spotify_id)
+    assert (await get("/api/v1/spotify/me")).json()["is_admin"] is expected

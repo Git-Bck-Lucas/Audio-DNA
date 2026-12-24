@@ -20,18 +20,20 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
-def get_admin_user(user: User = Depends(get_current_user)) -> User:
-    """Laesst nur den Account aus ADMIN_SPOTIFY_ID durch.
+def is_admin(user: User) -> bool:
+    """Gehoert dieser User zum Account aus ADMIN_SPOTIFY_ID?
 
-    Baut auf get_current_user auf: Wer nicht eingeloggt ist, scheitert schon dort mit 401.
     In der Datenbank steht nur der Hash der Spotify-ID, also vergleichen wir Hashes.
     """
     # Ohne diese Zeile waere der Vergleichswert bei fehlender Einstellung der Hash eines
     # leeren Textes. Zugang gibt es nur, wenn ausdruecklich ein Admin eingetragen ist.
     if not settings.ADMIN_SPOTIFY_ID:
-        raise HTTPException(status_code=403, detail="Not allowed")
+        return False
+    return secrets.compare_digest(user.spotify_id_hash, hash_spotify_id(settings.ADMIN_SPOTIFY_ID))
 
-    if not secrets.compare_digest(user.spotify_id_hash, hash_spotify_id(settings.ADMIN_SPOTIFY_ID)):
-        raise HTTPException(status_code=403, detail="Not allowed")
 
+def get_admin_user(user: User = Depends(get_current_user)) -> User:
+    """Laesst nur den Admin durch. Ohne Login scheitert schon get_current_user mit 401."""
+    if not is_admin(user):
+        raise HTTPException(status_code=403, detail="Not allowed")
     return user

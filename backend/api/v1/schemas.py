@@ -9,6 +9,9 @@ class UserResponse(BaseModel):
     # Wird NICHT in der DB gehalten (siehe services/pseudonymization.py), sondern pro
     # Aufruf frisch bei Spotify geholt. None, wenn Spotify gerade nicht erreichbar ist.
     display_name: str | None = None
+    # Nur damit das Frontend den Link zur Verwaltung zeigt. Geschuetzt ist sie durch
+    # get_admin_user, nicht durch dieses Feld.
+    is_admin: bool = False
 
     model_config = {"from_attributes": True}
     

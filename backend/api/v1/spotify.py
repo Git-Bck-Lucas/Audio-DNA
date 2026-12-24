@@ -15,7 +15,7 @@ from backend.services.spotify_auth_service import build_spotify_oauth, get_valid
 from backend.config import settings
 from backend.api.v1.schemas import UserResponse
 from backend.db.models import User
-from backend.api.dependencies import get_current_user
+from backend.api.dependencies import get_current_user, is_admin
 from backend.services.pseudonymization import hash_spotify_id
 
 import logging
@@ -133,4 +133,6 @@ def get_me(
         # bleibt eingeloggt, es fehlt dann eben der Name.
         logger.warning("Spotify-Anzeigename konnte nicht geladen werden", exc_info=True)
 
-    return UserResponse(created_at=user.created_at, display_name=display_name)
+    return UserResponse(
+        created_at=user.created_at, display_name=display_name, is_admin=is_admin(user)
+    )
