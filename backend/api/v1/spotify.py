@@ -1,7 +1,7 @@
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from spotipy import Spotify
+from spotipy import Spotify, SpotifyException
 from spotipy.oauth2 import SpotifyOauthError
 from datetime import datetime, timezone
 
@@ -28,6 +28,9 @@ router = APIRouter(
     prefix='/spotify',
     tags=["spotify"]
 )
+
+# Landet als ?login=... in der Frontend-URL. Gegenstueck: frontend/src/loginProblem.ts
+LOGIN_NOT_REGISTERED = "not_registered"
 
 @router.get("/login")
 async def login(request: Request):
@@ -83,7 +86,17 @@ def callback(
         return RedirectResponse(url=settings.FRONTEND_URL)
 
     sp = Spotify(auth=token_dict["access_token"])
-    spotify_profile = sp.current_user()
+    try:
+        spotify_profile = sp.current_user()
+    except SpotifyException as e:
+        # Im Development Mode klappt der Login bei Spotify auch fuer Accounts, die nicht
+        # im Dashboard eingetragen sind. Erst der erste API-Aufruf scheitert mit 403.
+        # Alles andere ist ein echter Fehler und soll nicht als "nicht freigeschaltet"
+        # erscheinen.
+        if e.http_status != 403:
+            raise
+        logger.info("Login abgelehnt: Spotify-Account ist nicht freigeschaltet")
+        return RedirectResponse(url=f"{settings.FRONTEND_URL}?login={LOGIN_NOT_REGISTERED}")
     spotify_id_hash = hash_spotify_id(spotify_profile["id"])
     access_token = token_dict["access_token"]
     refresh_token = token_dict["refresh_token"]
