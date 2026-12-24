@@ -5,6 +5,7 @@ export type MeResponse = {
   // Kommt live von Spotify, wird serverseitig nicht gespeichert. null, wenn die
   // Spotify-API beim /me-Aufruf nicht erreichbar war.
   display_name: string | null
+  is_admin: boolean
 }
 
 export async function fetchMe(): Promise<MeResponse | null> {
@@ -126,6 +127,24 @@ export async function requestAccess(data: AccessRequest): Promise<void> {
   if (response.status === 429) throw rateLimitError(response)
   if (response.status === 422) throw new InvalidInputError()
   if (!response.ok) throw new Error(`POST /access-requests failed: ${response.status}`)
+}
+
+export type AccessRequestEntry = {
+  id: number
+  name: string
+  email: string
+  // open = wartet, active = im Spotify-Dashboard eingetragen, removed = Platz wieder frei
+  status: 'open' | 'active' | 'removed'
+  created_at: string
+}
+
+export async function fetchAccessRequests(): Promise<AccessRequestEntry[]> {
+  const response = await fetch(`${API_BASE_URL}/admin/access-requests`, {
+    credentials: 'include',
+  })
+  if (!response.ok) throw new Error(`GET /admin/access-requests failed: ${response.status}`)
+
+  return response.json()
 }
 
 export async function logout(): Promise<void> {

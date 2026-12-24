@@ -2,6 +2,7 @@ import { useEffect, useReducer, useState } from 'react'
 import { authReducer, initialAuthState } from './state/authMachine'
 import { fetchLoginUrl, fetchMe, logout } from './api/client'
 import { clearLoginParam, readNotRegistered } from './loginProblem'
+import { AdminPage } from './components/AdminPage'
 import { Dashboard } from './components/Dashboard'
 import { Footer } from './components/Footer'
 import { Landing } from './components/Landing'
@@ -11,6 +12,7 @@ function App() {
   const [state, dispatch] = useReducer(authReducer, initialAuthState)
   // Einmal beim Start gelesen und dann gemerkt, weil die URL danach bereinigt wird.
   const [notRegistered] = useState(readNotRegistered)
+  const [showAdmin, setShowAdmin] = useState(false)
 
   useEffect(() => {
     dispatch({ type: 'MOUNT' })
@@ -25,7 +27,12 @@ function App() {
     fetchMe()
       .then((me) => {
         if (me) {
-          dispatch({ type: 'ME_OK', requestId, displayName: me.display_name })
+          dispatch({
+            type: 'ME_OK',
+            requestId,
+            displayName: me.display_name,
+            isAdmin: me.is_admin,
+          })
         } else {
           dispatch({ type: 'ME_UNAUTHENTICATED', requestId })
         }
@@ -61,7 +68,14 @@ function App() {
         return <Notice text="Weiterleitung zu Spotify …" />
 
       case 'authenticated':
-        return <Dashboard onLogout={handleLogout} displayName={state.displayName} />
+        if (state.isAdmin && showAdmin) return <AdminPage onBack={() => setShowAdmin(false)} />
+        return (
+          <Dashboard
+            onLogout={handleLogout}
+            displayName={state.displayName}
+            onOpenAdmin={state.isAdmin ? () => setShowAdmin(true) : undefined}
+          />
+        )
 
       case 'loggingOut':
         return <Notice text="Wird ausgeloggt …" />

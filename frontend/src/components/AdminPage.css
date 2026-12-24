@@ -1,0 +1,45 @@
+.admin {
+  padding-top: 40px;
+}
+
+.admin h1 {
+  margin: 22px 0 6px;
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.admin__section {
+  margin-top: 40px;
+}
+
+.admin__section h2 {
+  margin: 0 0 10px;
+}
+
+.admin__empty {
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.admin__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.admin__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin__email {
+  font-size: 14px;
+  color: var(--ink-dim);
+  /* Lange Adressen umbrechen, statt die Seite auf dem Handy breiter zu machen. */
+  overflow-wrap: anywhere;
+}

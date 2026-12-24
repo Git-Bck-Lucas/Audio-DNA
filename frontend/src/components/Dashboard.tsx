@@ -14,9 +14,11 @@ type AnalysisFlowState =
 type Props = {
   onLogout: () => void
   displayName: string | null
+  // Nur beim Admin gesetzt
+  onOpenAdmin?: () => void
 }
 
-export function Dashboard({ onLogout, displayName }: Props) {
+export function Dashboard({ onLogout, displayName, onOpenAdmin }: Props) {
   const [flow, setFlow] = useState<AnalysisFlowState>({ phase: 'idle' })
 
   async function handleModeSelect(mode: Mode) {
@@ -68,6 +70,14 @@ export function Dashboard({ onLogout, displayName }: Props) {
           'Eingeloggt'
         )}
         {' · '}
+        {onOpenAdmin && (
+          <>
+            <button className="btn btn--text" onClick={onOpenAdmin}>
+              Verwaltung
+            </button>
+            {' · '}
+          </>
+        )}
         <button className="btn btn--text" onClick={onLogout}>
           Logout
         </button>
