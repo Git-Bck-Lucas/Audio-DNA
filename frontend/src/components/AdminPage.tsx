@@ -152,12 +152,15 @@ export function AdminPage({ onBack }: Props) {
 
   /** Fuehrt eine Aenderung aus und laedt danach neu, auch nach einem Fehler. So zeigt die
       Seite immer, was wirklich in der Datenbank steht. */
-  async function run(action: () => Promise<void>): Promise<boolean> {
+  async function run(action: () => Promise<AccessRequestEntry>): Promise<boolean> {
     setBusy(true)
     setError(null)
     let ok = true
     try {
-      await action()
+      const changed = await action()
+      if (changed.mail_sent === false) {
+        setError(`Gespeichert, aber die Mail an ${changed.name} ging nicht raus. Schreib bitte selbst.`)
+      }
     } catch (err) {
       setError(errorMessage(err))
       ok = false
@@ -167,13 +170,18 @@ export function AdminPage({ onBack }: Props) {
     return ok
   }
 
+  function handleActivate(request: AccessRequestEntry) {
+    const question = `Hast du ${request.name} im Spotify-Dashboard schon eingetragen? Dann geht jetzt eine Mail an ${request.email}.`
+    if (window.confirm(question)) void run(() => activateRequest(request.id))
+  }
+
   function handleRemove(request: AccessRequestEntry) {
     const tokens = request.linked
       ? 'Die gespeicherten Spotify-Tokens werden gelöscht.'
       : 'Achtung: Der Login ist nicht zugeordnet, deshalb bleiben die Spotify-Tokens gespeichert.'
     const question =
       request.status === 'active'
-        ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei. ${tokens}`
+        ? `Hast du ${request.name} im Spotify-Dashboard schon entfernt? Dann wird der Platz hier frei, und es geht eine Mail an ${request.email}. ${tokens}`
         : `Anfrage von ${request.name} ablehnen?`
     if (window.confirm(question)) void run(() => removeRequest(request.id))
   }
@@ -265,7 +273,7 @@ export function AdminPage({ onBack }: Props) {
               className="btn btn--text"
               disabled={busy || full}
               title={full ? 'Alle Plätze sind belegt' : undefined}
-              onClick={() => void run(() => activateRequest(request.id))}
+              onClick={() => handleActivate(request)}
             >
               Eingetragen
             </button>

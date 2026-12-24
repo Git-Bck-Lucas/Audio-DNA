@@ -141,6 +141,8 @@ export type AccessRequestEntry = {
   linked: boolean
   first_analysis_at: string | null
   replaceable_from: string | null
+  // Nur direkt nach Freischalten oder Beenden: Ging die Mail an die Person raus?
+  mail_sent: boolean | null
 }
 
 export type UnlinkedLogin = {
@@ -169,7 +171,7 @@ export class ConflictError extends Error {
   }
 }
 
-async function postAdmin(path: string, body?: object): Promise<void> {
+async function postAdmin(path: string, body?: object): Promise<AccessRequestEntry> {
   const response = await fetch(`${API_BASE_URL}/admin/access-requests${path}`, {
     method: 'POST',
     credentials: 'include',
@@ -179,6 +181,8 @@ async function postAdmin(path: string, body?: object): Promise<void> {
   if (response.status === 409) throw new ConflictError((await response.json()).detail)
   if (response.status === 422) throw new InvalidInputError()
   if (!response.ok) throw new Error(`POST /admin/access-requests${path} failed: ${response.status}`)
+
+  return response.json()
 }
 
 export const activateRequest = (id: number) => postAdmin(`/${id}/activate`)
