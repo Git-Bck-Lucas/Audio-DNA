@@ -1,6 +1,6 @@
 # Kapselung aller DB Operationen an einem Ort. Mit Python. Um nicht in SQL in den Endpoint schreiben zu müssen
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
-from backend.db.models import User, Analysis, Chunks
+from backend.db.models import AccessRequest, User, Analysis, Chunks
 
 def get_user_by_spotify_id(db: Session, spotify_id_hash: str) -> User | None:
     return db.query(User).filter(User.spotify_id_hash == spotify_id_hash).first()
@@ -29,6 +29,23 @@ def update_user_tokens(db: Session, user: User, access_token: str, refresh_token
     db.commit()
     db.refresh(user)
     return user
+
+def has_current_access_request(db: Session, email: str) -> bool:
+    """Wartet diese Adresse schon oder ist sie freigeschaltet?
+
+    Die Mails sind verschluesselt, und derselbe Text ergibt jedes Mal ein anderes Chiffrat.
+    Ein WHERE email = ... faende deshalb nie etwas. Also laden, entschluesseln und in
+    Python vergleichen, bei einer Handvoll Anfragen ist das schnell genug.
+    """
+    current = db.query(AccessRequest).filter(AccessRequest.status.in_(["open", "active"]))
+    return any(request.email.casefold() == email.casefold() for request in current)
+
+def create_access_request(db: Session, name: str, email: str) -> AccessRequest:
+    access_request = AccessRequest(name=name, email=email)
+    db.add(access_request)
+    db.commit()
+    db.refresh(access_request)
+    return access_request
 
 def replace_chunks(db: Session, chunks: list[Chunks]) -> None:
     """Leert die chunks-Tabelle und schreibt die neuen — atomar, ein Commit."""

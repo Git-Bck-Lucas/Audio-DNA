@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 from typing import Literal
 
@@ -34,3 +34,15 @@ class PersonalityScores(BaseModel):
     # Bewusst als letztes Feld: Structured Output wird in Feldreihenfolge erzeugt, das
     # Modell schreibt die Zusammenfassung also NACH den fünf Einzelbegründungen.
     summary: str
+
+
+class AccessRequestIn(BaseModel):
+    # Keine Zeilenumbrueche: Der Name landet spaeter in einer Mail an mich.
+    name: str = Field(min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
+    # Nur die grobe Form. Ob die Adresse zu einem Spotify-Account gehoert, zeigt sich
+    # erst beim Eintragen im Dashboard.
+    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    # Fangfeld: im Formular unsichtbar. Menschen lassen es leer, Bots fuellen es aus.
+    website: str = ""
+
+    model_config = {"str_strip_whitespace": True}

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from backend.api.v1.spotify import router as spotify_router
 from backend.api.v1.analysis import router as analysis_router
+from backend.api.v1.access_requests import router as access_requests_router
 from backend.logging_config import logger
 from backend.config import settings
 
@@ -42,6 +43,7 @@ app.add_middleware(
 app.include_router(spotify_router, prefix="/api/v1")
 #logger.info('Spotify router registered')
 app.include_router(analysis_router, prefix='/api/v1')
+app.include_router(access_requests_router, prefix='/api/v1')
 #logger.info('Analysis Router registered')
 
 @app.get("/")
