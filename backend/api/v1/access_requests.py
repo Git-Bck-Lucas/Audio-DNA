@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from backend.api.rate_limit import rate_limit_access_request
 from backend.api.v1.schemas import AccessRequestIn
 from backend.db.repository import create_access_request, has_current_access_request
 from backend.db.session import get_db
@@ -12,7 +13,7 @@ logger = logging.getLogger("audio_dna.access_requests")
 router = APIRouter(prefix="/access-requests", tags=["access-requests"])
 
 
-@router.post("", status_code=202)
+@router.post("", status_code=202, dependencies=[Depends(rate_limit_access_request)])
 def request_access(data: AccessRequestIn, db: Session = Depends(get_db)) -> dict[str, str]:
     """Nimmt eine Anfrage auf einen Spotify-Platz an.
 

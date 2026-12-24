@@ -5,6 +5,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from backend.api import rate_limit
+from backend.api.rate_limit import MAX_ACCESS_REQUESTS, WINDOW_SECONDS
 from backend.db.models import AccessRequest
 from backend.db.session import get_db
 from backend.main import app
@@ -21,15 +23,17 @@ def db():
         "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
     )
     AccessRequest.__table__.create(engine)
+    rate_limit._access_request_hits.clear()
     with Session(engine) as session:
         app.dependency_overrides[get_db] = lambda: session
         yield session
         app.dependency_overrides.clear()
 
 
-async def post(data: dict):
+async def post(data: dict, forwarded_for: str | None = None):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        return await client.post(URL, json=data)
+        headers = {"X-Forwarded-For": forwarded_for} if forwarded_for else {}
+        return await client.post(URL, json=data, headers=headers)
 
 
 @pytest.mark.asyncio
@@ -85,3 +89,34 @@ async def test_invalid_input_is_rejected(db, bad):
 
     assert response.status_code == 422
     assert db.query(AccessRequest).count() == 0
+
+
+@pytest.mark.asyncio
+async def test_limit_counts_per_visitor(db):
+    for _ in range(MAX_ACCESS_REQUESTS):
+        assert (await post(ANNA, "203.0.113.1")).status_code == 202
+
+    assert (await post(ANNA, "203.0.113.1")).status_code == 429
+    # Ein anderer Besucher ist davon nicht betroffen.
+    assert (await post(ANNA, "203.0.113.2")).status_code == 202
+
+
+@pytest.mark.asyncio
+async def test_limit_ignores_faked_addresses(db):
+    """Vorne steht, was der Besucher behauptet. Nur der letzte Eintrag ist von Caddy."""
+    for i in range(MAX_ACCESS_REQUESTS):
+        await post(ANNA, f"198.51.100.{i}, 203.0.113.1")
+
+    assert (await post(ANNA, "198.51.100.99, 203.0.113.1")).status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_limit_ends_and_forgets_addresses(db, monkeypatch):
+    now = 1_000_000.0
+    monkeypatch.setattr(rate_limit.time, "time", lambda: now)
+    for _ in range(MAX_ACCESS_REQUESTS + 1):
+        await post(ANNA, "203.0.113.1")
+
+    now += WINDOW_SECONDS + 1
+    assert (await post(ANNA, "203.0.113.2")).status_code == 202
+    assert list(rate_limit._access_request_hits) == ["203.0.113.2"]
