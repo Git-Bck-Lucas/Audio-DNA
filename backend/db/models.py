@@ -52,6 +52,11 @@ class AccessRequest(Base):
     # dessen Analysen. Im Klartext stuende neben jedem Persoenlichkeitsprofil ein Name.
     name = Column(EncryptedString, nullable=False)
     email = Column(EncryptedString, nullable=False)
-    # open = wartet, active = im Spotify-Dashboard eingetragen, removed = Platz wieder frei
+    # open = wartet, active = im Spotify-Dashboard eingetragen, removed = beendet oder abgelehnt
     status = Column(String, nullable=False, default="open")
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    activated_at = Column(DateTime(timezone=True))
+    removed_at = Column(DateTime(timezone=True))
+    # Welcher Login gehoert dazu? Ordnet der Admin zu, weil Spotify uns die Mailadresse
+    # eines Logins nicht verraet. Leer, solange das nicht passiert ist.
+    user_id = Column(Integer, ForeignKey("users.id"))

@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     COOKIE_SECURE: bool = False
     USER_ID_HASH_SECRET: str
+    # Spotify-Nutzer-ID des Admins. Leer = niemand ist Admin.
+    ADMIN_SPOTIFY_ID: str = ""
     # Mailversand ueber Zoho. Ohne Zugangsdaten laeuft die App normal weiter, sie
     # verschickt dann nur keine Mails (lokal, in der CI, vor dem Einrichten).
     SMTP_HOST: str = "smtppro.zoho.eu"

@@ -5,6 +5,7 @@ export type MeResponse = {
   // Kommt live von Spotify, wird serverseitig nicht gespeichert. null, wenn die
   // Spotify-API beim /me-Aufruf nicht erreichbar war.
   display_name: string | null
+  is_admin: boolean
 }
 
 export async function fetchMe(): Promise<MeResponse | null> {
@@ -127,6 +128,78 @@ export async function requestAccess(data: AccessRequest): Promise<void> {
   if (response.status === 422) throw new InvalidInputError()
   if (!response.ok) throw new Error(`POST /access-requests failed: ${response.status}`)
 }
+
+export type AccessRequestEntry = {
+  id: number
+  name: string
+  email: string
+  // open = wartet, active = im Spotify-Dashboard eingetragen, removed = beendet oder abgelehnt
+  status: 'open' | 'active' | 'removed'
+  created_at: string
+  activated_at: string | null
+  removed_at: string | null
+  linked: boolean
+  first_analysis_at: string | null
+  replaceable_from: string | null
+  // Nur direkt nach Freischalten oder Beenden: Ging die Mail an die Person raus?
+  mail_sent: boolean | null
+}
+
+export type UnlinkedLogin = {
+  user_id: number
+  display_name: string | null
+  first_login_at: string
+}
+
+async function getAdmin<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}/admin${path}`, { credentials: 'include' })
+  if (!response.ok) throw new Error(`GET /admin${path} failed: ${response.status}`)
+
+  return response.json()
+}
+
+export const fetchAccessRequests = () => getAdmin<AccessRequestEntry[]>('/access-requests')
+export const fetchUnlinkedLogins = () => getAdmin<UnlinkedLogin[]>('/logins')
+
+/** Das Backend hat abgelehnt. reason ist ein Kuerzel wie "no_place_free". */
+export class ConflictError extends Error {
+  reason: string
+
+  constructor(reason: string) {
+    super(reason)
+    this.reason = reason
+  }
+}
+
+async function postAdmin(path: string, body?: object): Promise<AccessRequestEntry> {
+  const response = await fetch(`${API_BASE_URL}/admin/access-requests${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.status === 409) throw new ConflictError((await response.json()).detail)
+  if (response.status === 422) throw new InvalidInputError()
+  if (!response.ok) throw new Error(`POST /admin/access-requests${path} failed: ${response.status}`)
+
+  return response.json()
+}
+
+export const activateRequest = (id: number) => postAdmin(`/${id}/activate`)
+export const removeRequest = (id: number) => postAdmin(`/${id}/remove`)
+export async function deleteRequest(id: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/admin/access-requests/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  })
+  if (response.status === 409) throw new ConflictError((await response.json()).detail)
+  if (!response.ok) throw new Error(`DELETE /admin/access-requests/${id} failed: ${response.status}`)
+}
+
+/** userId null loest die Zuordnung wieder. */
+export const linkLogin = (id: number, userId: number | null) =>
+  postAdmin(`/${id}/link`, { user_id: userId })
+export const addPerson = (name: string, email: string) => postAdmin('', { name, email })
 
 export async function logout(): Promise<void> {
   // redirect: 'manual', weil /spotify/logout selbst ein Redirect-Endpoint ist.

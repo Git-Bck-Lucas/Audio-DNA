@@ -1,4 +1,6 @@
 # Kapselung aller DB Operationen an einem Ort. Mit Python. Um nicht in SQL in den Endpoint schreiben zu müssen
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
 from backend.db.models import AccessRequest, User, Analysis, Chunks
 
@@ -43,6 +45,95 @@ def has_current_access_request(db: Session, email: str) -> bool:
 def create_access_request(db: Session, name: str, email: str) -> AccessRequest:
     access_request = AccessRequest(name=name, email=email)
     db.add(access_request)
+    db.commit()
+    db.refresh(access_request)
+    return access_request
+
+def list_access_requests(db: Session) -> list[AccessRequest]:
+    """Alle Anfragen, die aelteste zuerst. So steht vorne, wer am laengsten wartet."""
+    return db.query(AccessRequest).order_by(AccessRequest.created_at, AccessRequest.id).all()
+
+def get_access_request(db: Session, request_id: int) -> AccessRequest | None:
+    return db.get(AccessRequest, request_id)
+
+def count_active_access_requests(db: Session) -> int:
+    return db.query(AccessRequest).filter(AccessRequest.status == "active").count()
+
+def activate_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
+    access_request.status = "active"
+    access_request.activated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(access_request)
+    return access_request
+
+def link_access_request(db: Session, access_request: AccessRequest, user_id: int | None) -> AccessRequest:
+    access_request.user_id = user_id
+    db.commit()
+    db.refresh(access_request)
+    return access_request
+
+def delete_access_request(db: Session, access_request: AccessRequest) -> None:
+    db.delete(access_request)
+    db.commit()
+
+# Die Datenschutzerklaerung verspricht 30 Tage und 6 Monate. Der Job laeuft nur einmal am
+# Tag und kann auch mal ausfallen, deshalb etwas frueher.
+KEEP_AFTER_REMOVAL = timedelta(days=28)
+KEEP_WITHOUT_ACCESS = timedelta(days=175)
+
+def delete_expired_access_requests(db: Session, now: datetime) -> int:
+    """Loescht ganze Zeilen, damit auch die Verbindung zu User und Analysen weg ist.
+
+    Belegte Plaetze sind nie betroffen, egal wie alt sie sind.
+    """
+    count = (
+        db.query(AccessRequest)
+        .filter(or_(
+            and_(AccessRequest.status == "removed", AccessRequest.removed_at <= now - KEEP_AFTER_REMOVAL),
+            # Nie freigeschaltet: wartet noch oder wurde abgelehnt
+            and_(
+                AccessRequest.status != "active",
+                AccessRequest.activated_at.is_(None),
+                AccessRequest.created_at <= now - KEEP_WITHOUT_ACCESS,
+            ),
+        ))
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return count
+
+def list_unlinked_users(db: Session) -> list[User]:
+    """Logins mit Spotify-Zugriff, die zu keinem belegten Platz gehoeren, neueste zuerst.
+
+    Beendete Zugaenge fallen von selbst heraus, weil ihre Tokens geloescht sind. Kommt
+    jemand spaeter wieder, legt der neue Login Tokens an und die Person taucht hier auf.
+    """
+    linked = db.query(AccessRequest.user_id).filter(
+        AccessRequest.status == "active", AccessRequest.user_id.is_not(None)
+    )
+    return (
+        db.query(User)
+        .filter(User.access_token.is_not(None), User.id.not_in(linked))
+        .order_by(User.created_at.desc())
+        .all()
+    )
+
+def get_first_analysis_date(db: Session, user_id: int, since: datetime) -> datetime | None:
+    return (
+        db.query(func.min(Analysis.created_at))
+        .filter(Analysis.user_id == user_id, Analysis.created_at >= since)
+        .scalar()
+    )
+
+def remove_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
+    """Beendet den Zugang und loescht die Spotify-Tokens des zugeordneten Logins."""
+    if access_request.user_id is not None:
+        user = db.get(User, access_request.user_id)
+        user.access_token = None
+        user.refresh_token = None
+        user.token_expires_at = None
+    access_request.status = "removed"
+    access_request.removed_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(access_request)
     return access_request

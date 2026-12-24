@@ -52,7 +52,7 @@ async def test_request_is_saved(db, mock_notify):
     assert response.status_code == 202
     saved = db.query(AccessRequest).one()
     assert (saved.name, saved.email, saved.status) == ("Anna", "anna@example.com", "open")
-    mock_notify.assert_called_once_with("Anna", "anna@example.com")
+    mock_notify.assert_called_once_with()
 
 
 @pytest.mark.asyncio
@@ -94,6 +94,8 @@ async def test_bot_is_ignored_with_same_answer(db, mock_notify):
     {"name": "   "},
     {"name": "Anna\nBcc: x@example.com"},
     {"email": "anna"},
+    {"email": "anna@example.com,ben@example.com"},
+    {"email": "anna,ben@example.com"},
     {"email": "anna@example.com\nBcc: x@example.com"},
 ])
 async def test_invalid_input_is_rejected(db, bad):

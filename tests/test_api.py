@@ -185,15 +185,15 @@ def authenticated_user_with_created_at():
     die Pydantic-Validierung nicht passieren.
     """
     app.dependency_overrides[get_current_user] = lambda: MagicMock(
-        id=1, created_at=datetime(2026, 4, 30, tzinfo=timezone.utc)
+        id=1, created_at=datetime(2026, 4, 30, tzinfo=timezone.utc), spotify_id_hash="hash"
     )
     yield
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio
-@patch('backend.api.v1.spotify.Spotify')
-@patch('backend.api.v1.spotify.get_valid_access_token')
+@patch('backend.services.spotify_auth_service.Spotify')
+@patch('backend.services.spotify_auth_service.get_valid_access_token')
 async def test_me_returns_spotify_display_name(
     mock_get_valid_token, mock_spotify_class, authenticated_user_with_created_at
 ):
@@ -211,7 +211,7 @@ async def test_me_returns_spotify_display_name(
 
 
 @pytest.mark.asyncio
-@patch('backend.api.v1.spotify.get_valid_access_token')
+@patch('backend.services.spotify_auth_service.get_valid_access_token')
 async def test_me_survives_spotify_failure(
     mock_get_valid_token, authenticated_user_with_created_at
 ):
