@@ -1,4 +1,6 @@
 """POST /access-requests: Anfrage auf einen Spotify-Platz."""
+from unittest.mock import patch
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine
@@ -30,6 +32,13 @@ def db():
         app.dependency_overrides.clear()
 
 
+@pytest.fixture(autouse=True)
+def mock_notify():
+    """Immer ersetzt, damit Tests nie echte Mails verschicken, auch mit gefuellter .env."""
+    with patch("backend.api.v1.access_requests.notify_new_request") as mock:
+        yield mock
+
+
 async def post(data: dict, forwarded_for: str | None = None):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         headers = {"X-Forwarded-For": forwarded_for} if forwarded_for else {}
@@ -37,17 +46,18 @@ async def post(data: dict, forwarded_for: str | None = None):
 
 
 @pytest.mark.asyncio
-async def test_request_is_saved(db):
+async def test_request_is_saved(db, mock_notify):
     response = await post({"name": " Anna ", "email": " anna@example.com "})
 
     assert response.status_code == 202
     saved = db.query(AccessRequest).one()
     assert (saved.name, saved.email, saved.status) == ("Anna", "anna@example.com", "open")
+    mock_notify.assert_called_once_with("Anna", "anna@example.com")
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("status", ["open", "active"])
-async def test_duplicate_is_ignored_with_same_answer(db, status):
+async def test_duplicate_is_ignored_with_same_answer(db, mock_notify, status):
     first = await post(ANNA)
     db.query(AccessRequest).one().status = status
     db.commit()
@@ -56,6 +66,7 @@ async def test_duplicate_is_ignored_with_same_answer(db, status):
 
     assert (second.status_code, second.json()) == (first.status_code, first.json())
     assert db.query(AccessRequest).count() == 1
+    mock_notify.assert_called_once()  # nur fuer die erste Anfrage
 
 
 @pytest.mark.asyncio
@@ -70,11 +81,12 @@ async def test_removed_person_can_ask_again(db):
 
 
 @pytest.mark.asyncio
-async def test_bot_is_ignored_with_same_answer(db):
+async def test_bot_is_ignored_with_same_answer(db, mock_notify):
     response = await post({**ANNA, "website": "https://spam.example"})
 
     assert (response.status_code, response.json()) == (202, {"status": "received"})
     assert db.query(AccessRequest).count() == 0
+    mock_notify.assert_not_called()
 
 
 @pytest.mark.asyncio
