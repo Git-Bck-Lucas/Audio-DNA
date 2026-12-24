@@ -23,6 +23,9 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Frontend und API haben verschiedene Adressen. Ohne diese Freigabe verschweigt der
+    # Browser dem Frontend den Header, und die Wartezeit nach einem 429 fehlt.
+    expose_headers=["Retry-After"],
 )
 logger.debug('CORS middleware configured')
 
