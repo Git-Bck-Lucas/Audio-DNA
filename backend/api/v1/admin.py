@@ -13,6 +13,7 @@ from backend.db.repository import (
     activate_access_request,
     count_active_access_requests,
     create_access_request,
+    delete_access_request,
     get_access_request,
     get_first_analysis_date,
     has_current_access_request,
@@ -140,3 +141,14 @@ def link(request_id: int, data: LinkIn, db: Session = Depends(get_db)) -> Access
     ]:
         raise HTTPException(status_code=409, detail="login_not_available")
     return _to_out(db, link_access_request(db, access_request, data.user_id))
+
+
+@router.delete("/access-requests/{request_id}", status_code=204)
+def delete(request_id: int, db: Session = Depends(get_db)) -> None:
+    """Loescht Name und Mailadresse sofort, wenn jemand darum bittet."""
+    access_request = _get_or_404(db, request_id)
+    # Erst entfernen, dann loeschen. Sonst verschwaende ein belegter Platz aus der Liste,
+    # obwohl die Person im Spotify-Dashboard noch eingetragen ist.
+    if access_request.status != "removed":
+        raise HTTPException(status_code=409, detail="wrong_status")
+    delete_access_request(db, access_request)

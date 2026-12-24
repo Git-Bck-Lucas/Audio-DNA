@@ -1,6 +1,6 @@
 # Kapselung aller DB Operationen an einem Ort. Mit Python. Um nicht in SQL in den Endpoint schreiben zu müssen
-from datetime import datetime, timezone
-from sqlalchemy import func
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
 from backend.db.models import AccessRequest, User, Analysis, Chunks
 
@@ -71,6 +71,36 @@ def link_access_request(db: Session, access_request: AccessRequest, user_id: int
     db.commit()
     db.refresh(access_request)
     return access_request
+
+def delete_access_request(db: Session, access_request: AccessRequest) -> None:
+    db.delete(access_request)
+    db.commit()
+
+# Die Datenschutzerklaerung verspricht 30 Tage und 6 Monate. Der Job laeuft nur einmal am
+# Tag und kann auch mal ausfallen, deshalb etwas frueher.
+KEEP_AFTER_REMOVAL = timedelta(days=28)
+KEEP_WITHOUT_ACCESS = timedelta(days=175)
+
+def delete_expired_access_requests(db: Session, now: datetime) -> int:
+    """Loescht ganze Zeilen, damit auch die Verbindung zu User und Analysen weg ist.
+
+    Belegte Plaetze sind nie betroffen, egal wie alt sie sind.
+    """
+    count = (
+        db.query(AccessRequest)
+        .filter(or_(
+            and_(AccessRequest.status == "removed", AccessRequest.removed_at <= now - KEEP_AFTER_REMOVAL),
+            # Nie freigeschaltet: wartet noch oder wurde abgelehnt
+            and_(
+                AccessRequest.status != "active",
+                AccessRequest.activated_at.is_(None),
+                AccessRequest.created_at <= now - KEEP_WITHOUT_ACCESS,
+            ),
+        ))
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return count
 
 def list_unlinked_users(db: Session) -> list[User]:
     """Logins mit Spotify-Zugriff, die zu keinem belegten Platz gehoeren, neueste zuerst.

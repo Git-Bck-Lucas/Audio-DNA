@@ -310,3 +310,15 @@ async def test_remove_deletes_only_tokens_of_that_person(db):
     user = db.get(User, anna_user)
     assert (user.access_token, user.refresh_token, user.token_expires_at) == (None, None, None)
     assert db.get(User, ben_user).access_token == "a"
+
+
+@pytest.mark.asyncio
+async def test_only_ended_requests_can_be_deleted(db):
+    login_as("admin-id")
+    active, removed = add(db, "Anna", "active"), add(db, "Ben", "removed")
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        assert (await client.delete(f"{URL}/{active}")).status_code == 409
+        assert (await client.delete(f"{URL}/{removed}")).status_code == 204
+
+    assert [r.name for r in db.query(AccessRequest)] == ["Anna"]

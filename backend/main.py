@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI 
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -7,11 +10,22 @@ from backend.api.v1.access_requests import router as access_requests_router
 from backend.api.v1.admin import router as admin_router
 from backend.logging_config import logger
 from backend.config import settings
+from backend.services.cleanup_service import run_daily_cleanup
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Alles vor yield laeuft beim Start der App, alles danach beim Beenden."""
+    cleanup = asyncio.create_task(run_daily_cleanup())
+    yield
+    cleanup.cancel()
+
 
 app = FastAPI(
     title='Audio DNA API',
     description='Spotify-based HR Analytics',
     version='0.1.0',
+    lifespan=lifespan,
     docs_url='/docs' if settings.ENABLE_API_DOCS else None,
     redoc_url='/redoc' if settings.ENABLE_API_DOCS else None,
     openapi_url='/openapi.json' if settings.ENABLE_API_DOCS else None,
