@@ -63,7 +63,6 @@
   display: grid;
   place-items: center;
   min-height: 48px;
-  border-radius: var(--r-sm);
   cursor: pointer;
 }
 
@@ -119,7 +118,6 @@
   margin-top: 24px;
   padding: 20px;
   border: 1px solid var(--line-control);
-  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;

@@ -16,11 +16,8 @@
 }
 
 .admin__tag {
-  padding: 3px 12px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  font-size: 14px;
-  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .admin__list {
@@ -65,11 +62,10 @@
   margin-top: 8px;
   padding: 8px 10px;
   border: 1px solid var(--line-control);
-  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   /* Wie bei den Eingabefeldern: unter 16px zoomt Safari auf dem iPhone hinein. */
-  font: 400 16px/1.4 var(--font-body);
+  font: 400 16px/1.4 var(--font);
 }
 
 .admin__study {

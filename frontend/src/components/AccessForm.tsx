@@ -78,7 +78,7 @@ export function AccessForm() {
         </p>
       )}
 
-      <button className="btn btn--ghost" disabled={state.status === 'sending'}>
+      <button className="btn btn--primary" disabled={state.status === 'sending'}>
         {state.status === 'sending' ? 'Wird gesendet …' : 'Zugang anfragen'}
       </button>
 

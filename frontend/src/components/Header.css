@@ -1,5 +1,4 @@
 .header {
-  border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
 
@@ -7,6 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  border-bottom: 1px solid var(--line);
 }
 
 .header__in {
@@ -20,10 +20,9 @@
 .header__brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
   min-height: 44px;
   margin-right: auto;
-  font: 600 17px/1 var(--font-display);
+  font: 600 19px/1 var(--font);
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -32,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-dim);
 }
 
@@ -78,10 +77,6 @@
   .header__in {
     gap: 0 8px;
     min-height: 60px;
-  }
-
-  .header__brand {
-    gap: 8px;
   }
 
   .header__nav {

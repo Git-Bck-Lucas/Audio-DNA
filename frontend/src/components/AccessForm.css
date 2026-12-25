@@ -17,11 +17,10 @@
   margin-bottom: 20px;
   padding: 11px 14px;
   border: 1px solid var(--line-control);
-  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   /* Unter 16px zoomt Safari auf dem iPhone beim Antippen in das Feld hinein. */
-  font: 400 16px/1.4 var(--font-body);
+  font: 400 16px/1.4 var(--font);
 }
 
 .access input:focus-visible {

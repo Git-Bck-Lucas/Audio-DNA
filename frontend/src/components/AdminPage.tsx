@@ -314,7 +314,7 @@ export function AdminPage({ onBack }: Props) {
           <input id="admin-name" name="name" maxLength={100} autoComplete="off" required />
           <label htmlFor="admin-email">E-Mail des Spotify-Accounts</label>
           <input id="admin-email" name="email" type="email" maxLength={254} autoComplete="off" required />
-          <button className="btn btn--ghost" disabled={busy || full}>
+          <button className="btn btn--primary" disabled={busy || full}>
             Hinzufügen
           </button>
         </form>
