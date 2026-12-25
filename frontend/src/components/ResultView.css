@@ -28,15 +28,7 @@
 }
 
 .report__overview {
-  margin-top: clamp(36px, 5vw, 64px);
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-
-.report__overview .overview__row:first-child {
-  padding-top: 0;
-  border-top: 0;
+  margin-top: clamp(36px, 5vw, 72px);
 }
 
 .report__hint {
@@ -89,7 +81,7 @@
 
 .trait__what {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -98,16 +90,7 @@
 }
 
 .trait__poles {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 6px 0 24px;
-  font-size: 15px;
-  color: var(--muted);
-}
-
-.trait__poles span:last-child {
-  text-align: right;
+  margin-bottom: 24px;
 }
 
 .report__test {

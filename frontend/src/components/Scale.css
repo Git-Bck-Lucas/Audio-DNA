@@ -1,38 +1,48 @@
 .scale {
-  --mark: var(--accent);
-
   position: relative;
   height: 28px;
 }
 
-.scale[data-confidence='low'] {
-  --mark: var(--muted);
+/* Alle Punkte haben denselben Rand, nur die Fuellung wird blasser. */
+[data-confidence='high'] {
+  --mark: var(--evidence-high);
 }
 
-/* Die Achse */
-.scale::before {
+[data-confidence='medium'] {
+  --mark: var(--evidence-medium);
+}
+
+[data-confidence='low'] {
+  --mark: var(--evidence-low);
+}
+
+/* Achse und Mitte */
+.scale::before,
+.scale__mid {
   content: '';
   position: absolute;
-  inset: 13px 0;
-  border-radius: 1px;
   background: var(--line);
 }
 
-.scale__mid {
-  position: absolute;
-  top: 8px;
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 12px;
-  background: var(--line-control);
+.scale::before {
+  top: calc(50% - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
 }
 
-.scale__band {
+.scale__mid {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+}
+
+.scale__fill {
   position: absolute;
-  top: 6px;
-  height: 16px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--mark) 26%, transparent);
+  top: calc(50% - 2px);
+  height: 4px;
+  background: var(--accent);
 }
 
 .scale__dot,
@@ -44,14 +54,17 @@
 }
 
 .scale__dot {
-  width: 16px;
-  height: 16px;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
   background: var(--mark);
 }
 
 /* Groesser als der Punkt, damit beide auch uebereinander erkennbar bleiben. */
 .scale__ring {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border: 2px solid var(--ink);
+  background: var(--bg);
 }

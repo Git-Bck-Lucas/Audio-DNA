@@ -48,8 +48,7 @@ export function ResultView({ result, mode, testScores, onStartTest, onRestart }:
       <div className="report__overview">
         <TraitOverview personality={personality} testScores={testScores} />
         <p className="small report__hint">
-          Das Feld um den Punkt ist kein berechneter Fehlerbereich. Es zeigt nur, dass der Wert eine
-          Richtung ist und keine Messung.
+          Die Werte sind eine Richtung und keine Messung.
         </p>
         {testScores && (
           <p className="small report__hint">
@@ -108,7 +107,7 @@ export function ResultView({ result, mode, testScores, onStartTest, onRestart }:
 
               <div>
                 <Scale score={score} testScore={testScores?.[trait]} confidence={confidence} />
-                <p className="trait__poles">
+                <p className="poles trait__poles">
                   <span>{meta.low}</span>
                   <span>{meta.high}</span>
                 </p>

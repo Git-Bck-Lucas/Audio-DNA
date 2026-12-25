@@ -1,8 +1,6 @@
 import type { TraitScore } from '../api/client'
 import './Scale.css'
 
-const BAND_WIDTH: Record<TraitScore['confidence'], number> = { high: 0, medium: 18, low: 34 }
-
 type Props = {
   score: number
   testScore?: number
@@ -10,22 +8,20 @@ type Props = {
 }
 
 /**
- * Der Punkt ist der Wert aus der Musik, der Ring das Testergebnis. Je duenner die
- * Forschungslage, desto breiter das Feld um den Punkt. Bei "low" wird er zusaetzlich grau:
- * Farbe heisst hier "dazu sagt die Musik etwas". Das Feld ist kein berechneter
- * Fehlerbereich, das steht auch so in der Legende.
+ * Der Punkt ist der Wert aus der Musik, der Ring das Testergebnis. Der farbige Strich zeigt,
+ * wie weit der Wert von der Mitte weg liegt. Je blasser der Punkt, desto duenner die Forschungslage.
  */
 export function Scale({ score, testScore, confidence }: Props) {
-  const percent = score * 100
-  const half = BAND_WIDTH[confidence] / 2
-  const from = Math.max(0, percent - half)
-  const to = Math.min(100, percent + half)
+  const from = Math.min(0.5, score)
 
   return (
     <div className="scale" data-confidence={confidence} aria-hidden="true">
       <span className="scale__mid" />
-      {half > 0 && <span className="scale__band" style={{ left: `${from}%`, width: `${to - from}%` }} />}
-      <span className="scale__dot" style={{ left: `${percent}%` }} />
+      <span
+        className="scale__fill"
+        style={{ left: `${from * 100}%`, width: `${Math.abs(score - 0.5) * 100}%` }}
+      />
+      <span className="scale__dot" style={{ left: `${score * 100}%` }} />
       {testScore !== undefined && (
         <span className="scale__ring" style={{ left: `${testScore * 100}%` }} />
       )}

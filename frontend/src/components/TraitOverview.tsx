@@ -4,11 +4,11 @@ import type { TestScores } from '../testScores'
 import { Scale } from './Scale'
 import './TraitOverview.css'
 
-const EVIDENCE: Record<TraitScore['confidence'], string> = {
-  high: 'gut belegt',
-  medium: 'teils belegt',
-  low: 'kaum belegt',
-}
+const EVIDENCE: [TraitScore['confidence'], string][] = [
+  ['high', 'gut belegt'],
+  ['medium', 'teils belegt'],
+  ['low', 'kaum belegt'],
+]
 
 type Props = {
   personality: PersonalityScores
@@ -22,35 +22,39 @@ export function TraitOverview({ personality, testScores }: Props) {
       <dl className="overview">
         {TRAIT_ORDER.map((trait) => {
           const { score, confidence } = personality[trait]
+          const { name, low, high } = TRAIT_META[trait]
 
           return (
             <div className="overview__row" key={trait}>
-              <dt>{TRAIT_META[trait].name}</dt>
+              <dt>{name}</dt>
+              <dd className="overview__low" data-lean={score < 0.4}>
+                {low}
+              </dd>
               <dd className="overview__scale">
                 <Scale score={score} testScore={testScores?.[trait]} confidence={confidence} />
               </dd>
-              <dd className="overview__score">{score.toFixed(2)}</dd>
-              <dd className="overview__evidence">{EVIDENCE[confidence]}</dd>
+              <dd className="overview__high" data-lean={score > 0.6}>
+                {high}
+              </dd>
             </div>
           )
         })}
       </dl>
 
       <ul className="legend small">
-        <li>
-          <span className="legend__dot" />
-          aus der Musik geschätzt
-        </li>
+        <li>Schätzung aus der Musik:</li>
+        {EVIDENCE.map(([confidence, label]) => (
+          <li key={confidence}>
+            <span className="legend__dot" data-confidence={confidence} />
+            {label}
+          </li>
+        ))}
         {testScores && (
-          <li>
+          <li className="legend__test">
             <span className="legend__ring" />
-            eigenes Testergebnis
+            Ergebnis im echten Big-Five-Test
           </li>
         )}
-        <li>
-          <span className="legend__band" />
-          je breiter und grauer, desto dünner die Forschungslage
-        </li>
       </ul>
     </>
   )
