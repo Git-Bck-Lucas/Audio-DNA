@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react'
+import { Disc } from './Disc'
 import './AnalysisProgress.css'
 
 const STEPS = [
   'Hole deine meistgehörten Artists',
-  'Ordne sie Genres und Stilwelten zu',
+  'Ordne sie ihren Genres zu',
   'Suche passende Stellen in der Fachliteratur',
   'Schreibe deine Auswertung',
 ]
 
 const STEP_MS = 5000
+
+function Check() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
 
 type Props = {
   /** Die Demo laeuft schneller durch. */
@@ -36,22 +52,22 @@ export function AnalysisProgress({
   }, [active, stepMs])
 
   return (
-    <div className="load">
-      <div className="load__in appear">
-        <p className="label">Einen Moment</p>
-        <h2 className="load__title">Ich lese deine Musik</h2>
+    <div className="page wide load-page">
+      <div>
+        <h1>Ich lese deine Musik</h1>
 
-        <ol className="load__steps">
+        <ol className="load">
           {STEPS.map((step, index) => (
             <li key={step} data-state={index < active ? 'done' : index === active ? 'active' : 'todo'}>
-              <span className="load__dot" />
+              <span className="load__mark">{index < active && <Check />}</span>
               {step}
             </li>
           ))}
         </ol>
 
-        <p className="small load__note">{note}</p>
+        <p className="small">{note}</p>
       </div>
+      <Disc />
     </div>
   )
 }

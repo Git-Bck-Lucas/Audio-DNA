@@ -1,181 +1,198 @@
-.wordmark {
-  position: absolute;
-  top: 26px;
-  left: 26px;
-  z-index: 3;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
-}
-
 .hero {
   display: grid;
-  grid-template-columns: 46fr 54fr;
-  min-height: 100vh;
+  gap: 32px;
+  align-items: center;
+  padding-top: 12px;
+  padding-bottom: 24px;
 }
 
-.hero__fig {
-  margin: 0;
-  position: relative;
-  overflow: hidden;
+/* Auf dem Handy steht die CD oben, im Quelltext bleibt die Ueberschrift zuerst. */
+.hero .disc {
+  order: -1;
 }
 
-.hero__fig img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 28%;
+.hero h1 {
+  max-width: 9em;
 }
 
-/* Naht zur Textspalte weich auslaufen lassen, sonst steht dort eine harte
-   senkrechte Schnittkante zwischen Bild und Seite. */
-.hero__fig::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 26%;
-  background: linear-gradient(to right, rgba(13, 12, 11, 0), var(--bg));
-}
-
-.hero__copy {
-  align-self: center;
-  padding: 90px clamp(28px, 5vw, 76px) 90px clamp(20px, 2.5vw, 40px);
-  max-width: 34ch;
-}
-
-.hero__copy h1 {
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 1.04;
-  margin: 14px 0 18px;
-}
-
-.hero__copy p {
+.hero__lead {
+  max-width: 44ch;
+  margin: 24px 0 32px;
+  font-size: clamp(19px, 1.6vw, 22px);
+  line-height: 1.45;
   color: var(--ink-dim);
-  margin: 0 0 28px;
 }
 
-.hero__actions {
+/* Der Weg in die Demo ist eine Zeile wie auf einem Titel, kein Knopf aus dem Baukasten. */
+.hero__demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.hero__demo svg {
+  color: var(--accent);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero__demo:hover svg {
+  transform: translateX(8px);
+}
+
+.hero__login {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-dim);
+  font: 400 18px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.hero__login:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 /* Direkt unter dem Login-Knopf: Dort schaut man nach einem gescheiterten Login hin. */
 .hero__hint {
-  margin-top: 24px;
-  padding-left: 16px;
-  border-left: 2px solid var(--ember);
-  font-size: 15px;
-  color: var(--ink-dim);
+  max-width: 520px;
+  margin-top: 28px;
+  padding: 24px;
+  /* Der Login darueber bleibt beim Hinspringen mit im Bild. */
+  scroll-margin-top: 150px;
 }
 
-.hero__hint strong {
-  color: var(--ink);
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+    min-height: min(calc(100vh - 64px), 860px);
+  }
+
+  .hero .disc {
+    order: 0;
+  }
 }
 
-.steps-head {
-  padding-top: 72px;
-  padding-bottom: 14px;
+.example {
+  padding-top: var(--section);
 }
 
-/* Durchgehendes Band statt nebeneinandergestellter Kacheln: Bloecke mit
-   unterschiedlichem Inhalt werden nie von selbst gleich hoch. */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.step {
-  padding: 26px 28px;
-}
-
-.step + .step {
-  border-left: 1px solid var(--line);
-}
-
-.step__n {
-  font-family: var(--serif);
-  font-size: 22px;
+.example__who {
+  margin: 10px 0 36px;
   color: var(--muted);
 }
 
-.step__t {
-  margin-top: 4px;
-  font-size: 15px;
-}
-
-.demo {
-  max-width: 720px;
-  margin: 60px auto 0;
-  padding: 0 22px;
-}
-
-.demo__label {
-  margin: 0 0 14px;
-}
-
+.voices,
 .request {
-  max-width: 720px;
-  margin: 72px auto 0;
-  padding: 0 22px;
+  padding-top: calc(var(--section) * 1.25);
 }
 
-.request h2 {
-  margin: 0 0 10px;
-  font-size: 30px;
-  line-height: 1.15;
+.voices__pair {
+  display: grid;
+  gap: 48px;
+  margin-top: 48px;
 }
 
-.request p {
-  max-width: 52ch;
+.voices figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.voices blockquote {
+  margin: 0 0 24px;
+  font-size: clamp(22px, 2.05vw, 29px);
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+
+/* Der sachliche Ton steht leiser, Lucas spricht hell. */
+.voices [data-mode='science'] blockquote {
   color: var(--ink-dim);
 }
 
-@media (max-width: 900px) {
-  /* Auf schmalen Screens fuellt das Bild die ganze Breite -- die Wortmarke lag
-     dann direkt auf dem eingebrannten Zitat oben links. Also raus aus dem Bild
-     und in eine eigene Zeile darueber. */
-  .wordmark {
-    position: static;
-    display: block;
-    padding: 20px 22px 14px;
-    color: var(--ink-dim);
-    text-shadow: none;
+.voices figcaption {
+  color: var(--muted);
+}
+
+.voices figcaption strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.voices__note {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.request h2 {
+  max-width: 14em;
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.request .lead {
+  margin-top: 20px;
+}
+
+@media (min-width: 900px) {
+  .voices__pair {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 72px;
   }
 
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-
-  .hero__fig {
-    height: 62vh;
-  }
-
-  .hero__fig::after {
-    inset: auto 0 0 0;
-    width: auto;
-    height: 34%;
-    background: linear-gradient(to bottom, rgba(13, 12, 11, 0), var(--bg));
-  }
-
-  .hero__copy {
-    padding: 34px 22px 24px;
+  /* Auf breiten Schirmen liegt das Formular in einer Zeile. */
+  .request .access {
+    grid-template-columns: 1fr 1fr auto;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto auto auto;
+    column-gap: 20px;
     max-width: none;
+    margin-top: 44px;
   }
 
-  .steps {
-    grid-template-columns: 1fr;
+  .request .access label:nth-of-type(1),
+  .request .access label:nth-of-type(2) {
+    grid-row: 1;
   }
 
-  .step + .step {
-    border-left: 0;
-    border-top: 1px solid var(--line);
+  .request .access > input {
+    grid-row: 2;
+    min-height: 52px;
+  }
+
+  .request .access > .btn {
+    grid-row: 2;
+    grid-column: 3;
+    align-self: start;
+  }
+
+  .request .access > .small,
+  .request .access > .alert {
+    grid-column: 1 / -1;
+  }
+
+  .request .access > .alert {
+    grid-row: 3;
+  }
+
+  .request .access > .small {
+    grid-row: 4;
+    margin-top: 0;
   }
 }

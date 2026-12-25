@@ -80,7 +80,7 @@ export function AdminStudy() {
 
   return (
     <section className="admin__section">
-      <h2 className="label">Big-Five-Test</h2>
+      <h2>Big-Five-Test</h2>
       {failed && <p className="admin__empty">Die Teilnahmen konnten nicht geladen werden.</p>}
       {data?.questionnaire === null && (
         <p className="admin__empty">Auf diesem Server liegt kein Fragebogen, der Test ist aus.</p>

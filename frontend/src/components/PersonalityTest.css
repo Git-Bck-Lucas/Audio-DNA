@@ -1,26 +1,16 @@
-.test {
-  padding-top: 76px;
-}
-
-.test__title {
-  margin: 10px 0 18px;
-  font-size: clamp(28px, 5vw, 36px);
-  line-height: 1.12;
+.test h1 {
+  margin-bottom: 20px;
 }
 
 .test__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 30px 0 24px;
-}
-
-.test .btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  margin: 32px 0 24px;
 }
 
 /* Bleibt beim Scrollen stehen, damit man bei Frage 20 noch weiss, wofuer die Spalten stehen. */
+.test__scale span {
+  padding: 0 6px;
+}
+
 .test__scale {
   position: sticky;
   top: 0;
@@ -28,35 +18,38 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: end;
-  margin-top: 28px;
-  padding: 14px 0 10px;
-  border-bottom: 1px solid var(--line);
+  margin-top: 36px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line-control);
   background: var(--bg);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.25;
   text-align: center;
   color: var(--ink-dim);
 }
 
 .test__item {
+  min-width: 0;
   margin: 0;
-  padding: 22px 0 14px;
+  padding: 20px 0 12px;
   border: 0;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
   /* Springt der Browser zu einer offenen Frage, soll sie nicht unter der Skala liegen. */
   scroll-margin-top: 90px;
 }
 
+/* float, weil sich legend sonst nicht ins Layout einfuegt. */
 .test__item legend {
   float: left;
   width: 100%;
-  padding: 0;
+  padding: 0 0 0 36px;
 }
 
 .test__num {
   display: inline-block;
-  min-width: 30px;
-  font-family: var(--serif);
+  width: 36px;
+  margin-left: -36px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -73,47 +66,64 @@
   cursor: pointer;
 }
 
+.test__options label:hover {
+  background: var(--surface-hover);
+}
+
 .test input {
   flex: none;
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--ember);
   cursor: pointer;
   scroll-margin-top: 170px;
 }
 
-.test input:focus-visible {
-  outline: 2px solid var(--ember);
-  outline-offset: 3px;
+/* Auf breiten Screens stehen Frage und Antworten nebeneinander. */
+@media (min-width: 900px) {
+  .test__scale {
+    padding-left: 46%;
+  }
+
+  .test__item {
+    padding: 8px 0;
+  }
+
+  .test__item legend {
+    width: 44%;
+    padding: 11px 0 11px 36px;
+  }
+
+  .test__options {
+    clear: none;
+    margin-left: 46%;
+  }
 }
 
 .test__consent {
-  margin-top: 44px;
-  font-size: 15px;
+  max-width: 54ch;
+  margin-top: 64px;
   color: var(--ink-dim);
 }
 
-.test__consent h3 {
-  margin: 0 0 8px;
-  font-size: 24px;
+.test__consent h2 {
+  margin-bottom: 16px;
+  font-size: 28px;
   color: var(--ink);
 }
 
 .test__check {
   display: flex;
-  gap: 14px;
-  margin-top: 20px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line-control);
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
 }
 
 .test__error {
-  margin: 24px 0 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--ember);
+  max-width: 54ch;
+  margin-top: 24px;
 }

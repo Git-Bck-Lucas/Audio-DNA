@@ -1,0 +1,54 @@
+.disc {
+  width: 100%;
+}
+
+.disc canvas {
+  display: block;
+  width: 100%;
+  max-width: min(72vw, 430px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  /* Nur zu sehen, wenn der Browser kein WebGL kann: dann bleibt eine schlichte Scheibe. */
+  border-radius: 50%;
+  box-shadow: 0 30px 60px -18px rgb(20 20 30 / 0.34);
+}
+
+.disc__names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.disc__names li {
+  cursor: default;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 6px;
+  transition: color 0.4s, text-decoration-color 0.4s;
+}
+
+.disc__names [data-active='true'] {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+
+@media (min-width: 900px) {
+  .disc {
+    max-width: min(600px, 70vh);
+    justify-self: end;
+  }
+
+  .disc canvas {
+    max-width: none;
+  }
+
+  .disc__names {
+    gap: 0 20px;
+    margin-top: 26px;
+  }
+}

@@ -1,113 +1,63 @@
-.mode-choice {
-  text-align: left;
-  padding-top: 76px;
+.mode-note {
+  margin: 16px 0 56px;
 }
 
-.mode-choice__heading {
-  margin: 10px 0 8px;
-  font-size: clamp(28px, 5vw, 36px);
-  line-height: 1.12;
-}
-
-.mode-choice__note {
-  margin: 0 0 30px;
-}
-
-.mode-item {
-  border-top: 1px solid var(--line);
-  padding: 26px 0;
-  transition: background-color 0.18s;
-}
-
-.mode-item:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.mode-item:hover .mode-item__name {
-  color: var(--ember);
-}
-
-.mode-item__row {
+/* Zwei Zeilen wie Titel auf einer Rueckseite, die ganze Zeile ist der Knopf. */
+.mode {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 18px;
-  align-items: start;
-}
-
-.mode-item__num {
-  font-family: var(--serif);
-  font-size: 26px;
-  line-height: 1;
-  padding-top: 2px;
-  color: var(--muted);
-}
-
-.mode-item__main {
-  display: block;
-  border: none;
+  gap: 10px;
+  width: 100%;
+  padding: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--line-control);
   background: none;
-  padding: 0;
-  text-align: left;
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.mode-item__name {
+.mode:last-child {
+  border-bottom: 1px solid var(--line-control);
+}
+
+.mode__name {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.18s;
+}
+
+.mode:hover .mode__name {
+  text-decoration-color: var(--accent);
+}
+
+/* Ohne Maus gibt es kein Darueberfahren, dort ist der Strich immer da. */
+@media (hover: none) {
+  .mode__name {
+    text-decoration-color: var(--accent);
+  }
+}
+
+.mode__subtitle,
+.mode__detail {
   display: block;
-  font-family: var(--serif);
-  font-size: 25px;
-  line-height: 1.15;
-  transition: color 0.18s;
 }
 
-.mode-item__subtitle {
-  display: block;
-  margin-top: 6px;
-  font-size: 14.5px;
-  color: var(--ink-dim);
-}
-
-.mode-item__info {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: none;
-  color: var(--ink-dim);
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.mode-item__info:hover {
-  border-color: var(--ember);
-  color: var(--ember);
-}
-
-.mode-item__detail {
-  margin: 14px 0 0 62px;
-  font-size: 14px;
+.mode__detail {
+  max-width: 58ch;
+  margin-top: 8px;
   color: var(--muted);
-  max-width: 52ch;
 }
 
-@media (max-width: 520px) {
-  .mode-item__row {
-    grid-template-columns: 30px 1fr auto;
-    gap: 12px;
-  }
-
-  .mode-item__num {
-    font-size: 20px;
-  }
-
-  .mode-item__name {
-    font-size: 21px;
-  }
-
-  .mode-item__detail {
-    margin-left: 42px;
+@media (min-width: 900px) {
+  .mode {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 72px;
   }
 }

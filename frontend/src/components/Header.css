@@ -1,0 +1,86 @@
+.header {
+  background: var(--bg);
+}
+
+.header--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+
+.header__in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+  min-height: 64px;
+}
+
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  font: 600 19px/1 var(--font);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 16px;
+  color: var(--ink-dim);
+}
+
+.header__nav a,
+.header__nav .btn--text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.header__nav a:hover,
+.header__nav .btn--text:hover {
+  color: var(--ink);
+}
+
+.header__note {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.header__note strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .header__name,
+  .header__more {
+    display: none;
+  }
+
+  /* Der Demo-Hinweis bekommt eine eigene Zeile, sonst quetscht er die Links. */
+  .header__note {
+    order: 3;
+    width: 100%;
+    padding-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .header__in {
+    gap: 0 8px;
+    min-height: 60px;
+  }
+
+  .header__nav {
+    gap: 16px;
+    font-size: 14px;
+  }
+}

@@ -5,8 +5,10 @@ import { clearLoginParam, readNotRegistered } from './loginProblem'
 import { AdminPage } from './components/AdminPage'
 import { Dashboard } from './components/Dashboard'
 import { Footer } from './components/Footer'
+import { Header } from './components/Header'
 import { Landing } from './components/Landing'
 import { Notice } from './components/Notice'
+import { DEMO_URL } from './content/demo'
 
 function App() {
   const [state, dispatch] = useReducer(authReducer, initialAuthState)
@@ -69,13 +71,7 @@ function App() {
 
       case 'authenticated':
         if (state.isAdmin && showAdmin) return <AdminPage onBack={() => setShowAdmin(false)} />
-        return (
-          <Dashboard
-            onLogout={handleLogout}
-            displayName={state.displayName}
-            onOpenAdmin={state.isAdmin ? () => setShowAdmin(true) : undefined}
-          />
-        )
+        return <Dashboard />
 
       case 'loggingOut':
         return <Notice text="Wird ausgeloggt …" />
@@ -91,9 +87,36 @@ function App() {
     }
   }
 
+  function renderNav() {
+    if (state.status === 'anonymous') {
+      return (
+        <nav className="header__nav" aria-label="Hauptnavigation">
+          <a href={DEMO_URL}>Demo</a>
+          <a href="#anfrage">Zugang anfragen</a>
+        </nav>
+      )
+    }
+    if (state.status === 'authenticated') {
+      return (
+        <div className="header__nav">
+          {state.displayName && <span className="header__name">{state.displayName}</span>}
+          {state.isAdmin && !showAdmin && (
+            <button className="btn btn--text" onClick={() => setShowAdmin(true)}>
+              Verwaltung
+            </button>
+          )}
+          <button className="btn btn--text" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      )
+    }
+  }
+
   return (
     <>
-      {renderContent()}
+      <Header>{renderNav()}</Header>
+      <main>{renderContent()}</main>
       <Footer />
     </>
   )

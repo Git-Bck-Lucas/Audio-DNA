@@ -1,0 +1,46 @@
+.data {
+  display: grid;
+  gap: 56px;
+}
+
+.data h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.data .lead {
+  margin-top: 10px;
+}
+
+/* Das Logo braucht rundum Platz, mindestens die halbe Hoehe seines Symbols. */
+.data__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.data__artists {
+  columns: 2;
+  column-gap: 32px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data__artists li {
+  padding: 5px 0;
+  break-inside: avoid;
+}
+
+.data .data__genres {
+  max-width: 54ch;
+  margin-top: 20px;
+}
+
+@media (min-width: 1100px) {
+  .data__artists {
+    columns: 3;
+  }
+}

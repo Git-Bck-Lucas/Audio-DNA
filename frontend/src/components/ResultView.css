@@ -1,277 +1,90 @@
 .report {
-  padding-bottom: 20px;
+  padding-top: clamp(48px, 7vw, 88px);
+}
+
+.report strong {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .report__head {
-  text-align: center;
-  padding: 80px 22px 0;
+  display: grid;
+  gap: 24px;
 }
 
-.report__title {
-  font-size: clamp(38px, 8vw, 76px);
-  line-height: 1;
-  margin: 14px 0 0;
+.report__head h1 {
+  max-width: 8ch;
+  font-size: clamp(40px, 4.6vw, 60px);
 }
 
-.report__summary {
-  max-width: 24ch;
-  margin: 34px auto 0;
-  font-family: var(--serif);
-  font-size: clamp(21px, 3.2vw, 32px);
-  line-height: 1.3;
-}
-
-.report__section {
-  padding-top: 76px;
-}
-
-/* Kapitaelchen mit Haarlinie links und rechts. Gleiche Zeile wie in den
-   klappbaren Abschnitten, damit die Gliederung durchgehend gleich aussieht. */
-.report__section-label {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: var(--wide);
-  margin: 0 auto 26px;
-  padding: 0 22px;
-}
-
-.report__section-label::before,
-.report__section-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.report__p {
-  margin: 0 0 12px;
-}
-
-.report__p:last-child {
-  margin-bottom: 0;
-}
-
-.report__intro-line,
-.report__legend {
-  margin: 0;
-  text-align: center;
-}
-
-/* ---------- Was in deinen Daten steht ---------- */
-
-.stats {
-  display: flex;
-  justify-content: center;
-  gap: clamp(30px, 7vw, 90px);
-  flex-wrap: wrap;
-  padding: 54px 20px 40px;
-}
-
-.stat {
-  text-align: center;
-}
-
-.stat__value {
-  display: block;
-  font-family: var(--serif);
-  font-size: clamp(44px, 8vw, 80px);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat__label {
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.report__mode {
+  margin-top: 14px;
   color: var(--muted);
 }
 
-.report__chips-label {
-  text-align: center;
-  margin: 0 0 14px;
+.report__summary {
+  font-size: clamp(19px, 1.7vw, 23px);
+  line-height: 1.5;
 }
 
-.report__chips {
-  justify-content: center;
+.report__overview {
+  margin-top: clamp(36px, 5vw, 72px);
+}
+
+.report__hint {
+  max-width: 90ch;
+  margin-top: 14px;
 }
 
 /* ---------- Die Einschaetzung ---------- */
 
+.report__traits-title,
 .trait {
-  padding: 56px 22px;
-  border-top: 1px solid var(--line-soft);
+  grid-column: 1 / -1;
 }
 
-.trait:first-of-type {
-  margin-top: 40px;
+.trait {
+  display: grid;
+  gap: 24px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
 }
 
-.trait__in {
-  max-width: var(--wide);
-  margin: 0 auto;
-}
-
-.trait__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 20px;
+.trait + .trait {
+  margin-top: 20px;
 }
 
 .trait__name {
-  margin: 0;
-  font-size: clamp(26px, 4vw, 40px);
-}
-
-.trait__score {
-  font-family: var(--serif);
-  font-size: clamp(26px, 4vw, 40px);
-  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  line-height: 1.2;
 }
 
 .trait__what {
+  margin-top: 6px;
+  font-size: 16px;
   color: var(--muted);
-  font-size: 14px;
-  margin: 6px 0 0;
 }
 
-.trait__why {
-  margin: 22px 0 0;
-  font-size: 16.5px;
-  line-height: 1.6;
-  color: var(--ink-dim);
-  max-width: 62ch;
+.trait__score {
+  margin-top: 18px;
 }
 
-.trait__why strong {
-  color: var(--ink);
-  font-weight: 600;
+.trait__poles {
+  margin-bottom: 24px;
 }
 
-/* ---------- Skala ---------- */
-
-.scale {
-  margin: 30px 0 12px;
-}
-
-.scale__track {
-  position: relative;
-  height: 3px;
-  background: var(--line);
-}
-
-.scale__mid {
-  position: absolute;
-  left: 50%;
-  top: -4px;
-  width: 1px;
-  height: 11px;
-  background: var(--line);
-}
-
-.scale__dot {
-  position: absolute;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ember);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 4px rgba(201, 85, 47, 0.16), 0 0 18px 2px rgba(201, 85, 47, 0.45);
-}
-
-/* Unsichere Merkmale: der Punkt wird unscharf und bekommt ein Band, statt per
-   Transparenz zurueckzutreten. Auf dunklem Grund frisst Transparenz den Wert weg,
-   und "unwichtig" ist nicht gemeint -- gemeint ist "nur ungefaehr bekannt". */
-.scale__band {
-  position: absolute;
-  top: 50%;
-  height: 20px;
-  transform: translate(-50%, -50%);
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(201, 85, 47, 0), rgba(201, 85, 47, 0.55), rgba(201, 85, 47, 0));
-  filter: blur(8px);
-}
-
-.scale[data-confidence='medium'] .scale__dot {
-  box-shadow: 0 0 0 3px rgba(201, 85, 47, 0.12), 0 0 10px 1px rgba(201, 85, 47, 0.28);
-}
-
-.scale[data-confidence='low'] .scale__dot {
-  width: 13px;
-  height: 13px;
-  background: #9a8f83;
-  box-shadow: none;
-  filter: blur(1.6px);
-}
-
-.scale[data-confidence='low'] .scale__band {
-  background: linear-gradient(90deg, rgba(154, 143, 131, 0), rgba(154, 143, 131, 0.5), rgba(154, 143, 131, 0));
-}
-
-/* Testergebnis. Groesser als der Punkt, damit beide auch uebereinander erkennbar bleiben. */
-.scale__ring {
-  position: absolute;
-  top: 50%;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.trait__compare {
-  margin: 14px 0 0;
-  font-size: 14px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.trait__compare strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.report__legend--test {
-  margin-top: 12px;
-}
-
-.report__test-title {
-  margin: 10px 0 12px;
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.15;
-}
-
-.scale__poles {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 12px 0 0;
-  font-size: 13.5px;
-  color: var(--muted);
+.report__test {
+  margin-top: 28px;
 }
 
 .report__restart {
-  text-align: center;
-  padding: 60px 22px 0;
+  margin-top: 56px;
 }
 
-@media (max-width: 520px) {
-  .report__head {
-    padding-top: 56px;
-  }
-
+@media (min-width: 900px) {
+  .report__head,
   .trait {
-    padding: 40px 22px;
-  }
-
-  .scale__poles {
-    font-size: 12px;
-    gap: 10px;
-  }
-
-  .trait__why {
-    font-size: 15.5px;
+    grid-template-columns: 5fr 7fr;
+    column-gap: 72px;
   }
 }

@@ -9,18 +9,18 @@ type Props = {
 /** Steht zwischen Analyse und Ergebnis. Wer das Ergebnis schon kennt, antwortet leicht passend dazu. */
 export function TestOffer({ questionCount, onStart, onSkip }: Props) {
   return (
-    <div className="test col appear">
-      <p className="label">Freiwillig</p>
-      <h2 className="test__title">Deine Auswertung ist fertig. Lust auf einen Vergleich?</h2>
-      <p className="lead">
-        Mach vorher einen echten Big-Five-Test: {questionCount} kurze Aussagen, etwa fünf Minuten.
+    <div className="page wide test">
+      <h1>Deine Auswertung ist fertig. Lust auf einen Vergleich?</h1>
+      <p className="lead measure">
+        Mach vorher einen echten Big-Five-Test, ganz freiwillig: {questionCount} kurze Aussagen, etwa
+        fünf Minuten.
         Danach siehst du beides nebeneinander, die Schätzung aus deiner Musik und dein Testergebnis.
       </p>
-      <p className="lead">
+      <p className="lead measure">
         Wenn du magst, trägst du damit auch deinen Teil zur musikpsychologischen Forschung bei. Das
         entscheidest du erst am Ende des Tests.
       </p>
-      <div className="test__actions">
+      <div className="actions test__actions">
         <button className="btn btn--primary" onClick={onStart}>
           Test machen
         </button>

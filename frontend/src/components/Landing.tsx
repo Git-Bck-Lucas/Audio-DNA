@@ -1,15 +1,22 @@
 import { useEffect } from 'react'
-import heroLarge from '../assets/hero.webp'
-import heroSmall from '../assets/hero-750.webp'
+// Unveraendertes Original von developer.spotify.com, schwarz fuer hellen Grund. Mindestens 21px gross.
+import spotifyIcon from '../assets/spotify-icon-black.svg'
+import { DEMO_TEST_SCORES, DEMO_URL, demoResult } from '../content/demo'
+import { MODE_ORDER, MODES } from '../content/modes'
 import { AccessForm } from './AccessForm'
-import { DEMO_URL, DemoTeaser } from './DemoTeaser'
+import { Disc } from './Disc'
+import { TraitOverview } from './TraitOverview'
 import './Landing.css'
 
-const STEPS = [
-  { n: '01', text: 'Mit Spotify einloggen' },
-  { n: '02', text: 'Erklärstil wählen' },
-  { n: '03', text: 'Report lesen, mit Quellen' },
-]
+const EXAMPLE = demoResult('science')
+
+const sentences = (text: string) => text.split(/(?<=\.) /)
+
+// Woertlich aus der Demo-Auswertung: beide Stile ueber dieselbe melancholische Musik.
+const VOICES = {
+  science: sentences(demoResult('science').personality.neuroticism.reasoning)[2],
+  lucas: sentences(demoResult('lucas').personality.neuroticism.reasoning).slice(0, 2).join(' '),
+}
 
 type Props = {
   onLogin: () => void
@@ -17,85 +24,82 @@ type Props = {
   notRegistered: boolean
 }
 
-/**
- * Der Hero fuellt die linke Seitenhaelfte ueber die volle Viewport-Hoehe und stoesst
- * an drei Seitenkanten an. Das hat zwei Gruende: ein Bild mit Rand ringsum bleibt eine
- * eingefuegte Kachel, und das Foto ist nur 1086px breit -- ein Full-bleed ueber die
- * ganze Seite muesste es hochskalieren, wodurch das eingebrannte Zitat schmiert. Im
- * hochformatigen Container wird es stattdessen verkleinert und bleibt scharf.
- */
+/** Oben die CD als Bild fuer die ganze Idee, direkt darunter, was am Ende herauskommt. */
 export function Landing({ onLogin, notRegistered }: Props) {
   // Der Link aus der Demo zeigt auf das Formular. Der Browser springt nicht von selbst hin,
   // weil die Seite beim Laden noch leer ist.
   useEffect(() => {
-    if (window.location.hash === '#anfrage') document.getElementById('anfrage')?.scrollIntoView()
-  }, [])
+    // Nach einem abgelehnten Login genauso: Auf dem Handy laege der Hinweis sonst unter dem Rand.
+    if (notRegistered || window.location.hash === '#anfrage') {
+      document.getElementById('anfrage')?.scrollIntoView()
+    }
+  }, [notRegistered])
 
   return (
     <>
-      <div className="wordmark">Audio DNA</div>
-
-      <div className="hero">
-        <figure className="hero__fig">
-          <img
-            src={heroLarge}
-            srcSet={`${heroSmall} 750w, ${heroLarge} 1086w`}
-            /* Desktop: linke Seitenhaelfte (46vw). Handy: volle Breite. */
-            sizes="(max-width: 900px) 100vw, 46vw"
-            alt="Sigmund Freud und Lucas nebeneinander in einem Musikstudio"
-          />
-        </figure>
-
-        <div className="hero__copy appear">
-          <p className="label">Persönlichkeitsanalyse aus Spotify-Daten</p>
+      <div className="hero wide">
+        <div className="hero__copy">
           <h1>Was deine Musik über dich verrät</h1>
-          <p>
-            Audio DNA liest deine Spotify-Historie und schätzt daraus deine
-            Big-Five-Persönlichkeit. Jede Aussage belegt mit Forschung aus der
-            Musikpsychologie.
+          <p className="hero__lead">
+            Audio DNA liest deine Spotify-Historie und schätzt daraus deine Big-Five-Persönlichkeit.
+            Jede Aussage belegt mit Forschung aus der Musikpsychologie.
           </p>
-          <div className="hero__actions">
-            <button className="btn btn--primary" onClick={onLogin}>
-              Login mit Spotify
-            </button>
-            <a className="btn btn--ghost" href={DEMO_URL}>
-              Demo ansehen
-            </a>
-          </div>
+          <a className="hero__demo" href={DEMO_URL}>
+            Demo ansehen
+            <svg viewBox="0 0 44 24" width="44" height="24" aria-hidden="true">
+              <path d="M0 12h41M31 2l10 10-10 10" fill="none" stroke="currentColor" strokeWidth="3" />
+            </svg>
+          </a>
+          <button className="hero__login" onClick={onLogin}>
+            <img src={spotifyIcon} width={26} height={26} alt="" />
+            Login mit Spotify
+          </button>
+
           {notRegistered && (
-            <div className="hero__hint">
-              <div role="alert">
+            <div className="hero__hint alert" id="anfrage">
+              <p role="alert">
                 <strong>Dein Spotify-Account ist noch nicht freigeschaltet.</strong> Spotify erlaubt
                 mir nur wenige Nutzer, deshalb trage ich jeden Account einzeln ein.
-              </div>
+              </p>
               <AccessForm />
             </div>
           )}
         </div>
+        <Disc />
       </div>
 
-      <div className="steps-head wide">
-        <p className="label">So läuft es ab</p>
-      </div>
-      <div className="steps">
-        {STEPS.map((step) => (
-          <div className="step" key={step.n}>
-            <span className="step__n">{step.n}</span>
-            <div className="step__t">{step.text}</div>
-          </div>
-        ))}
-      </div>
+      <section className="example wide" aria-labelledby="example-title">
+        <h2 id="example-title">So sieht ein Ergebnis aus</h2>
+        <p className="example__who">
+          Erfundene Person, {EXAMPLE.analysis_details.artists_analyzed} Artists,{' '}
+          {EXAMPLE.diversity.total_genre_count} Genres
+        </p>
+        <TraitOverview personality={EXAMPLE.personality} testScores={DEMO_TEST_SCORES} />
+      </section>
 
-      <div className="demo">
-        <p className="label demo__label">Demo</p>
-        <DemoTeaser />
-      </div>
+      <section className="voices wide">
+        <h2>Du wählst, wer es dir erklärt</h2>
+        <p className="voices__note">
+          Zum Beispiel beim Merkmal Neurotizismus. Dieselbe erfundene Person, dieselbe Musik.
+        </p>
+        <div className="voices__pair">
+          {MODE_ORDER.map((mode) => (
+            <figure key={mode} data-mode={mode}>
+              <blockquote>{VOICES[mode]}</blockquote>
+              <figcaption>
+                <strong>{MODES[mode].name}</strong>
+                {MODES[mode].subtitle}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       {/* Nach einem abgelehnten Login steht das Formular schon oben im Hinweis. */}
       {!notRegistered && (
-        <section className="request" id="anfrage">
+        <section className="request wide" id="anfrage">
           <h2>Willst du deine eigene Analyse sehen?</h2>
-          <p>
+          <p className="lead measure">
             Spotify erlaubt mir nur wenige Nutzer, deshalb trage ich jeden Account einzeln ein. Frag
             hier einen Platz an, dann schalte ich dich frei.
           </p>

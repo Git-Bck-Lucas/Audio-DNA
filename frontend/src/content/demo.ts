@@ -21,3 +21,6 @@ export const DEMO_TEST_SCORES: TestScores = {
   agreeableness: 0.63,
   neuroticism: 0.42,
 }
+
+/** Echter Link statt Zustand: Der Zurueck-Knopf geht, und die Demo laesst sich verschicken. */
+export const DEMO_URL = '/?demo'

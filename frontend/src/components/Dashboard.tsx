@@ -16,6 +16,7 @@ import { Notice } from './Notice'
 import { PersonalityTest } from './PersonalityTest'
 import { ResultView } from './ResultView'
 import { TestOffer } from './TestOffer'
+import './Dashboard.css'
 
 type AnalysisFlowState =
   | { phase: 'idle' }
@@ -26,14 +27,7 @@ type AnalysisFlowState =
   | { phase: 'success'; result: AnalysisResult; mode: Mode }
   | { phase: 'error'; message: string }
 
-type Props = {
-  onLogout: () => void
-  displayName: string | null
-  // Nur beim Admin gesetzt
-  onOpenAdmin?: () => void
-}
-
-export function Dashboard({ onLogout, displayName, onOpenAdmin }: Props) {
+export function Dashboard() {
   const [flow, setFlow] = useState<AnalysisFlowState>({ phase: 'idle' })
   const [questionnaire, setQuestionnaire] = useState<Questionnaire | null>(null)
   const [testScores, setTestScores] = useState<TestScores | null>(null)
@@ -99,7 +93,7 @@ export function Dashboard({ onLogout, displayName, onOpenAdmin }: Props) {
   }
 
   return (
-    <main>
+    <>
       {flow.phase === 'idle' && <ModeToggle onSelect={handleModeSelect} />}
 
       {flow.phase === 'loading' && <AnalysisProgress />}
@@ -151,35 +145,13 @@ export function Dashboard({ onLogout, displayName, onOpenAdmin }: Props) {
         />
       )}
 
-      <p className="account-line col">
-        {displayName ? (
-          <>
-            Eingeloggt als <strong>{displayName}</strong>
-          </>
-        ) : (
-          'Eingeloggt'
-        )}
-        {' · '}
-        {onOpenAdmin && (
-          <>
-            <button className="btn btn--text" onClick={onOpenAdmin}>
-              Verwaltung
-            </button>
-            {' · '}
-          </>
-        )}
-        {answersSaved && (
-          <>
-            <button className="btn btn--text" onClick={handleWithdraw}>
-              Testantworten löschen
-            </button>
-            {' · '}
-          </>
-        )}
-        <button className="btn btn--text" onClick={onLogout}>
-          Logout
-        </button>
-      </p>
-    </main>
+      {answersSaved && (
+        <p className="wide withdraw">
+          <button className="btn btn--text" onClick={handleWithdraw}>
+            Testantworten löschen
+          </button>
+        </p>
+      )}
+    </>
   )
 }

@@ -1,0 +1,70 @@
+.scale {
+  position: relative;
+  height: 28px;
+}
+
+/* Alle Punkte haben denselben Rand, nur die Fuellung wird blasser. */
+[data-confidence='high'] {
+  --mark: var(--evidence-high);
+}
+
+[data-confidence='medium'] {
+  --mark: var(--evidence-medium);
+}
+
+[data-confidence='low'] {
+  --mark: var(--evidence-low);
+}
+
+/* Achse und Mitte */
+.scale::before,
+.scale__mid {
+  content: '';
+  position: absolute;
+  background: var(--line);
+}
+
+.scale::before {
+  top: calc(50% - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.scale__mid {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+}
+
+.scale__fill {
+  position: absolute;
+  top: calc(50% - 2px);
+  height: 4px;
+  background: var(--accent);
+}
+
+.scale__dot,
+.scale__ring {
+  position: absolute;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.scale__dot {
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  background: var(--mark);
+}
+
+/* Groesser als der Punkt, damit beide auch uebereinander erkennbar bleiben. */
+.scale__ring {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+}
