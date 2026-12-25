@@ -1,7 +1,8 @@
+import { useEffect } from 'react'
 import heroLarge from '../assets/hero.webp'
 import heroSmall from '../assets/hero-750.webp'
 import { AccessForm } from './AccessForm'
-import { DemoVideo } from './DemoVideo'
+import { DEMO_URL, DemoTeaser } from './DemoTeaser'
 import './Landing.css'
 
 const STEPS = [
@@ -24,6 +25,12 @@ type Props = {
  * hochformatigen Container wird es stattdessen verkleinert und bleibt scharf.
  */
 export function Landing({ onLogin, notRegistered }: Props) {
+  // Der Link aus der Demo zeigt auf das Formular. Der Browser springt nicht von selbst hin,
+  // weil die Seite beim Laden noch leer ist.
+  useEffect(() => {
+    if (window.location.hash === '#anfrage') document.getElementById('anfrage')?.scrollIntoView()
+  }, [])
+
   return (
     <>
       <div className="wordmark">Audio DNA</div>
@@ -47,9 +54,14 @@ export function Landing({ onLogin, notRegistered }: Props) {
             Big-Five-Persönlichkeit. Jede Aussage belegt mit Forschung aus der
             Musikpsychologie.
           </p>
-          <button className="btn btn--primary" onClick={onLogin}>
-            Login mit Spotify
-          </button>
+          <div className="hero__actions">
+            <button className="btn btn--primary" onClick={onLogin}>
+              Login mit Spotify
+            </button>
+            <a className="btn btn--ghost" href={DEMO_URL}>
+              Demo ansehen
+            </a>
+          </div>
           {notRegistered && (
             <div className="hero__hint">
               <div role="alert">
@@ -76,12 +88,12 @@ export function Landing({ onLogin, notRegistered }: Props) {
 
       <div className="demo">
         <p className="label demo__label">Demo</p>
-        <DemoVideo />
+        <DemoTeaser />
       </div>
 
       {/* Nach einem abgelehnten Login steht das Formular schon oben im Hinweis. */}
       {!notRegistered && (
-        <section className="request">
+        <section className="request" id="anfrage">
           <h2>Willst du deine eigene Analyse sehen?</h2>
           <p>
             Spotify erlaubt mir nur wenige Nutzer, deshalb trage ich jeden Account einzeln ein. Frag

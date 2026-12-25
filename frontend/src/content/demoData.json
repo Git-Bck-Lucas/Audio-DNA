@@ -1,0 +1,175 @@
+{
+  "personality": {
+    "science": {
+      "openness": {
+        "score": 0.88,
+        "confidence": "high",
+        "reasoning": "Offenheit, also das Interesse an Neuem, Kunst und Ideen, ist die Eigenschaft, die sich aus Musikdaten am zuverlässigsten ablesen lässt. Schäfer und Mehlhorn (2017) fanden in ihrer Zusammenfassung vieler Studien, dass offene Menschen häufiger komplexe Musik wie Jazz, Klassik und Weltmusik hören, und Sust (2023) bestätigt Offenheit als die am stärksten mit Musikhören verbundene Eigenschaft. Das Profil passt deutlich dazu: Nina Simone, Max Richter, Fela Kuti und Arooj Aftab stehen neben Floating Points und Radiohead, verteilt auf 32 Genres mit sehr gleichmäßiger Streuung. Auch dieser stärkste Zusammenhang ist jedoch klein und erklärt nur etwa 4 Prozent der Unterschiede zwischen Menschen, der Wert ist also eine Tendenz und kein Messergebnis."
+      },
+      "conscientiousness": {
+        "score": 0.5,
+        "confidence": "low",
+        "reasoning": "Gewissenhaftigkeit, also Ordnungssinn und Zielstrebigkeit, lässt sich aus Musikvorlieben nicht verlässlich ableiten: Schäfer und Mehlhorn (2017) fanden keinen beständigen Zusammenhang mit irgendeiner Musikrichtung. Sust (2023) berichtet, dass eher Liedtexte als Klangmerkmale Hinweise geben könnten, doch Textdaten liegen hier nicht vor. Sichtbar sind rund 31 gehörte Titel pro Tag und wenige Wiederholungen, was regelmäßiges Hören zeigt, aber nichts über Arbeitsweise oder Disziplin aussagt. Der Wert bleibt deshalb genau in der neutralen Mitte."
+      },
+      "extraversion": {
+        "score": 0.5,
+        "confidence": "medium",
+        "reasoning": "Extraversion, also Geselligkeit und Aktivität nach außen, hängt laut Schäfer und Mehlhorn (2017) leicht mit rhythmischer, tanzbarer Musik zusammen. Sust (2023) nennt zusätzlich eine Verbindung zu fröhlich klingender Musik, konnte Extraversion insgesamt aber nur schwach vorhersagen. Im Profil halten sich die Signale die Waage: Fela Kuti, Peter Fox, Kendrick Lamar und Little Simz stehen für Rhythmus und Energie, Nils Frahm, Max Richter und Portishead für ruhige, nach innen gerichtete Klänge. Daraus ergibt sich keine klare Richtung, der Wert bleibt in der Mitte."
+      },
+      "agreeableness": {
+        "score": 0.51,
+        "confidence": "low",
+        "reasoning": "Für Verträglichkeit, also Rücksichtnahme und Vertrauen gegenüber anderen, fanden Schäfer und Mehlhorn (2017) keinen beständigen Zusammenhang mit Musikvorlieben. Sust (2023) sah nur bei einzelnen Teilaspekten wie Vertrauensbereitschaft und Aufrichtigkeit schwache Vorhersagen, die kein Urteil über eine einzelne Person tragen. Sichtbar ist eine Vorliebe für warme, gefühlvolle Musik wie Soul, Folk und Singer-Songwriter, etwa Joni Mitchell und Big Thief. Das beschreibt den Musikgeschmack und nicht den Umgang mit Menschen, daher liegt der Wert praktisch in der neutralen Mitte."
+      },
+      "neuroticism": {
+        "score": 0.5,
+        "confidence": "low",
+        "reasoning": "Neurotizismus, also die Neigung zu Sorgen und Stimmungsschwankungen, lässt sich aus Musikdaten nicht zuverlässig erkennen. Schäfer und Mehlhorn (2017) fanden entgegen theoretischer Erwartungen keinen beständigen Zusammenhang, und bei Sust (2023) stand emotionale Stabilität, das Gegenstück dazu, in keinem erkennbaren Bezug zum Hörverhalten. Melancholisch klingende Musik von Radiohead, Portishead oder Max Richter ist im Profil sichtbar, sie erlaubt aber keinen Rückschluss auf seelische Belastung. Schäfer und Mehlhorn (2017) vermuten, dass eher die Gründe des Hörens etwas über die Persönlichkeit verraten, und diese sind in den Daten nicht enthalten."
+      },
+      "summary": "Auffällig ist die ungewöhnliche Breite dieser Musikdaten: Jazz, Neoklassik, Afrobeat, Hip-Hop, Folk und elektronische Musik stehen nahezu gleichberechtigt nebeneinander, statt sich um einen Schwerpunkt zu sammeln. Die Forschung erlaubt daraus vor allem Aussagen über die Offenheit für Neues, während Musikdaten über die meisten anderen Persönlichkeitsmerkmale kaum etwas verraten."
+    },
+    "lucas": {
+      "openness": {
+        "score": 0.9,
+        "confidence": "high",
+        "reasoning": "Bei dir stehen Fela Kuti, Nils Frahm, Little Simz und Arooj Aftab nebeneinander, das sehe ich als sehr breiten Geschmack. Jazz, Neoklassik, Afrobeat, Sufi und IDM sind Musik, auf die man sich einlassen muss. Gerade die Vorliebe für komplexe Musik ist das, was in der Forschung am verlässlichsten mit Offenheit zusammenhängt. Für mich spricht das klar dafür, dass du neugierig bist und Freude an neuen Eindrücken hast."
+      },
+      "conscientiousness": {
+        "score": 0.54,
+        "confidence": "low",
+        "reasoning": "Hier muss ich ehrlich sein: Aus Musikgeschmack lässt sich Gewissenhaftigkeit kaum ablesen, die Forschung findet da keinen stabilen Zusammenhang. Was ich sehe, ist viel sorgfältig gebaute Musik, etwa von Max Richter, Floating Points und Nils Frahm. Das könnte auf einen Sinn für Struktur hindeuten. Du hörst aber auch ziemlich viel und quer durch alle Stile, deshalb bleibe ich nah an der Mitte."
+      },
+      "extraversion": {
+        "score": 0.45,
+        "confidence": "low",
+        "reasoning": "Mit Peter Fox, Fela Kuti, Little Simz und den Talking Heads hast du einiges dabei, das nach Bewegung und Gesellschaft klingt. Rhythmische, tanzbare Musik passt laut Forschung eher zu extravertierten Menschen, der Zusammenhang ist aber schwach. Dagegen stehen Nils Frahm, Max Richter, Portishead und Joni Mitchell, die ich eher mit Kopfhörern und Ruhe verbinde. Meine Vermutung: Du kannst beides, mit einem leichten Zug nach innen."
+      },
+      "agreeableness": {
+        "score": 0.6,
+        "confidence": "low",
+        "reasoning": "Auch für Verträglichkeit gibt die Forschung wenig her, das hier ist also mein Bauchgefühl. Bei dir überwiegt warme, weiche Musik: Khruangbin, Bonobo, Fleetwood Mac, Big Thief, Joni Mitchell. Wirklich harte oder aggressive Sachen sehe ich in deinen Daten kaum. Das könnte auf einen eher zugewandten, umgänglichen Menschen hindeuten."
+      },
+      "neuroticism": {
+        "score": 0.57,
+        "confidence": "low",
+        "reasoning": "Mit Radiohead, Portishead, Nina Simone und Max Richter zieht sich eine melancholische Linie durch deine Musik. Würde ich mich weit aus dem Fenster lehnen, könnte man daraus eine leichte Tendenz zum Neurotizismus lesen. Es kann aber genauso gut sein, dass du solche Stimmungen einfach gern auf dich wirken lässt. Du hängst auch nicht ständig an denselben Songs, und Khruangbin oder Fela Kuti bringen viel Leichtigkeit rein, deshalb gehe ich nur ein kleines Stück nach oben."
+      },
+      "summary": "Von Nina Simone über Fela Kuti bis Moderat: Du springst durch Jahrzehnte und Stile, und trotzdem wirkt das auf mich nicht beliebig. Was viele deiner Artists verbindet, ist eine warme, oft nachdenkliche Stimmung, und genau die fand ich beim Durchschauen am spannendsten."
+    }
+  },
+  "sources": [
+    {
+      "author": "Schaefer & Mehlhorn",
+      "source": "Schaefer_Mehlhorn_2017",
+      "text": "The overall average across all combinations was r = 0.058, indicating a near-zero relationship. Only 6 of 30 coefficients exceeded |r| ≥ 0.1 (the conventional threshold for a small effect in psychology). ### The Six Notable Correlations The meaningful effects were concentrated around Openness, with smaller contributions from Extraversion and Sensation Seeking: 1. **Openness → Sophisticated (r ≈",
+      "score": 0.802
+    },
+    {
+      "author": "Schaefer & Mehlhorn",
+      "source": "Schaefer_Mehlhorn_2017",
+      "text": "Individual studies found links to Intense or Mellow music, but these did not replicate in aggregate. ### Effect Size Context Even the strongest correlation (Openness → Sophisticated at r ≈ .20) explains only about 4% of variance. For most personality-music combinations, explained variance is below 1%. ## Alternative Explanation: Musical Functions The authors propose that personality may relate",
+      "score": 0.798
+    },
+    {
+      "author": "Sust",
+      "source": "Sust_2023",
+      "text": "While this pattern is consistent with past findings on musical style and audio preferences (e.g., Dobrota & Reić Ercegovac, 2015; Greenberg et al., 2016; Nave et al., 2018; Rentfrow & Gosling, 2003; Schäfer & Mehlhorn, 2017), it seemingly contradicts Anderson et al.'s (2021) recent finding that Openness only ranked third in predictability from natural music listening behavior on Spotify.",
+      "score": 0.79
+    },
+    {
+      "author": "Schaefer & Mehlhorn",
+      "source": "Schaefer_Mehlhorn_2017",
+      "text": "The functions of music listening include: - **Mood regulation:** Using music to manage emotional states - **Identity expression:** Music as a signal of who you are - **Social bonding:** Music as a tool for connection and belonging - **Cognitive stimulation:** Music for focus, creativity, or intellectual engagement - **Arousal management:** Music to increase or decrease physiological arousal An ex",
+      "score": 0.746
+    },
+    {
+      "author": "Schaefer & Mehlhorn",
+      "source": "Schaefer_Mehlhorn_2017",
+      "text": "**Openness → Mellow (r ≈ .10):** A weaker tendency for open individuals to appreciate soft, relaxing music, likely reflecting broad aesthetic appreciation. 4. **Extraversion → Contemporary (r ≈ .10–.13):** Extraverts prefer rhythmic, danceable music, which makes sense given that such music often accompanies social activities. 5. **Extraversion → Unpretentious (r ≈ .10):** A weaker tendency for ext",
+      "score": 0.742
+    },
+    {
+      "author": "Sust",
+      "source": "Sust_2023",
+      "text": "Albeit not obtaining significant predictions, the dimension of Conscientiousness was second most strongly related to music listening on smartphones. In previous work, Conscientiousness was associated with individuals’ favorite song lyrics (Qiu et al., 2019) but not with preferences for musical styles or audio characteristics (e.g., Greenberg et al., 2016; Nave et al., 2018; Schäfer & Mehl",
+      "score": 0.726
+    },
+    {
+      "author": "Sust",
+      "source": "Sust_2023",
+      "text": "However, few studies have separately related personality traits to preferences for either audio or lyrics characteristics. For audio characteristics, they found that Openness was correlated to preferences for music with a slow tempo, minor mode, acoustic sounds, and negative valence, while Extraversion was related to preferences for music with major mode, high tones, and positive valence",
+      "score": 0.643
+    },
+    {
+      "author": "Sust",
+      "source": "Sust_2023",
+      "text": "In contrast, the remaining facets of Openness and Conscientiousness exhibited correlations close to zero. While the domains Extraversion (E) and Agreeableness (A) obtained correlations below .10, each two of their six facets showed moderate prediction performances, namely Friendliness (E1, rs = .13) and Sociableness (E2, rs = .10) as well as Willingness to trust (A1, rs = .11) and Genuinene",
+      "score": 0.638
+    }
+  ],
+  "diversity": {
+    "total_genre_count": 32,
+    "genre_clusters": 16,
+    "shannon_entropy": 0.981
+  },
+  "analysis_details": {
+    "top_artists": [
+      "Khruangbin",
+      "Radiohead",
+      "Nils Frahm",
+      "Little Simz",
+      "Fleetwood Mac",
+      "Bonobo",
+      "Nina Simone",
+      "Floating Points",
+      "Big Thief",
+      "Fela Kuti",
+      "Portishead",
+      "Kendrick Lamar",
+      "Max Richter",
+      "Tame Impala",
+      "Peter Fox",
+      "Joni Mitchell",
+      "Moderat",
+      "Hiatus Kaiyote",
+      "Talking Heads",
+      "Arooj Aftab"
+    ],
+    "genres_found": [
+      "new wave",
+      "psychedelic soul",
+      "neo-psychedelic",
+      "soul",
+      "downtempo",
+      "indie folk",
+      "ambient",
+      "hip hop",
+      "techno",
+      "soft rock",
+      "electronica",
+      "classic rock",
+      "german hip hop",
+      "neoclassical",
+      "indie rock",
+      "folk",
+      "west coast hip hop",
+      "jazz",
+      "idm",
+      "trip hop",
+      "vocal jazz",
+      "german pop",
+      "funk",
+      "sufi",
+      "singer-songwriter",
+      "alternative rock",
+      "jazz fusion",
+      "neo soul",
+      "art rock",
+      "uk hip hop",
+      "afrobeat",
+      "jazz rap"
+    ],
+    "artists_analyzed": 20,
+    "mainstream_score": 0.55
+  }
+}

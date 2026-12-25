@@ -58,6 +58,12 @@
   margin: 0 0 28px;
 }
 
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 /* Direkt unter dem Login-Knopf: Dort schaut man nach einem gescheiterten Login hin. */
 .hero__hint {
   margin-top: 24px;
