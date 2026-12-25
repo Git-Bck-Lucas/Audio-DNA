@@ -3,9 +3,9 @@ import type { Mode } from '../api/client'
 import { DEMO_TEST_SCORES, demoResult } from '../content/demo'
 import { AnalysisProgress } from './AnalysisProgress'
 import { Footer } from './Footer'
+import { Header } from './Header'
 import { ModeToggle } from './ModeToggle'
 import { ResultView } from './ResultView'
-import './Demo.css'
 import './PersonalityTest.css'
 
 // Lang genug, um die Stufen zu lesen. In der echten App dauert es rund 20 Sekunden.
@@ -34,16 +34,16 @@ export function Demo() {
 
   return (
     <>
-      <div className="demo-bar">
-        <span>
+      <Header sticky>
+        <p className="header__note">
           <strong>Demo mit erfundener Person.</strong>{' '}
-          <span className="demo-bar__more">Die Auswertung hat die App vorab geschrieben.</span>
-        </span>
-        <span className="demo-bar__links">
-          <a href="/#anfrage">Eigene Analyse anfragen</a>
+          <span className="header__more">Die Auswertung hat die App vorab geschrieben.</span>
+        </p>
+        <nav className="header__nav" aria-label="Demo">
+          <a href="/#anfrage">Zugang anfragen</a>
           <a href="/">Beenden</a>
-        </span>
-      </div>
+        </nav>
+      </Header>
 
       <main>
         {step.phase === 'mode' && <ModeToggle onSelect={start} />}
@@ -53,16 +53,15 @@ export function Demo() {
         )}
 
         {step.phase === 'test' && (
-          <div className="test col appear">
-            <p className="label">Freiwillig</p>
-            <h2 className="test__title">Hier kannst du einen echten Big-Five-Test machen</h2>
-            <p className="lead">
-              In der App beantwortest du an dieser Stelle 30 kurze Aussagen über dich, bevor du dein
+          <div className="page wide test">
+            <h1>Hier kannst du einen echten Big-Five-Test machen</h1>
+            <p className="lead measure">
+              In der App beantwortest du an dieser Stelle, wenn du magst, 30 kurze Aussagen über dich, bevor du dein
               Ergebnis siehst. So lässt sich vergleichen, wie nah die Schätzung aus der Musik an deiner
               eigenen Einschätzung liegt.
             </p>
-            <p className="lead">Für die Demo hat unsere Beispielperson den Test schon ausgefüllt.</p>
-            <div className="test__actions">
+            <p className="lead measure">Für die Demo hat unsere Beispielperson den Test schon ausgefüllt.</p>
+            <div className="actions test__actions">
               <button
                 className="btn btn--primary"
                 onClick={() => go({ phase: 'result', mode: step.mode, withTest: true })}

@@ -30,10 +30,9 @@ export function PersonalityTest({ questionnaire, onSubmit, onCancel }: Props) {
   }
 
   return (
-    <form className="test col appear" onSubmit={handleSubmit}>
-      <p className="label">Big-Five-Test</p>
-      <h2 className="test__title">Wie siehst du dich selbst?</h2>
-      <p className="lead">{questionnaire.intro}</p>
+    <form className="page wide test" onSubmit={handleSubmit}>
+      <h1>Wie siehst du dich selbst?</h1>
+      <p className="lead measure">{questionnaire.intro}</p>
 
       <div className="test__scale" aria-hidden="true">
         {questionnaire.scale.map((label) => (
@@ -58,7 +57,7 @@ export function PersonalityTest({ questionnaire, onSubmit, onCancel }: Props) {
       ))}
 
       <section className="test__consent">
-        <h3>Darf ich deine Antworten auswerten?</h3>
+        <h2>Darf ich deine Antworten auswerten?</h2>
         <p>
           Ohne Häkchen bleibt alles in deinem Browser, den Vergleich siehst du trotzdem. Mit Häkchen
           speichere ich deine Antworten zusammen mit den Werten der App und deinem Musikprofil
@@ -83,13 +82,13 @@ export function PersonalityTest({ questionnaire, onSubmit, onCancel }: Props) {
       </section>
 
       {failed && (
-        <p className="test__error" role="alert">
+        <p className="test__error alert" role="alert">
           Speichern hat nicht geklappt. Versuch es nochmal oder nimm das Häkchen heraus, dann siehst du
           den Vergleich ohne Speichern.
         </p>
       )}
 
-      <div className="test__actions">
+      <div className="actions test__actions">
         <button className="btn btn--primary" disabled={busy}>
           Auswerten
         </button>
