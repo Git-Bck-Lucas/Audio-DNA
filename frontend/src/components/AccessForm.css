@@ -1,36 +1,31 @@
 .access {
   display: grid;
   justify-items: start;
-  margin-top: 18px;
-  max-width: 380px;
+  max-width: 420px;
+  margin-top: 28px;
 }
 
 .access label {
-  margin-bottom: 6px;
-  font-size: 14px;
-  color: var(--ink-dim);
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .access input {
   width: 100%;
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
+  min-height: 48px;
+  margin-bottom: 20px;
+  padding: 11px 14px;
+  border: 1px solid var(--line-control);
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   /* Unter 16px zoomt Safari auf dem iPhone beim Antippen in das Feld hinein. */
-  font: 400 16px/1.4 var(--sans);
+  font: 400 16px/1.4 var(--font-body);
 }
 
 .access input:focus-visible {
-  outline: 2px solid var(--ember);
-  outline-offset: 1px;
-}
-
-.access .btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  outline-offset: 0;
 }
 
 /* Aus dem Bild geschoben statt display: none, das erkennen viele Bots. */
@@ -40,21 +35,14 @@
 }
 
 .access .access__error {
-  margin: 0 0 16px;
-  font-size: 15px;
-  color: var(--ink);
+  margin: 0 0 20px;
 }
 
 .access .small {
-  margin: 14px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.access__done {
   margin: 18px 0 0;
 }
 
-.access__done strong {
-  color: var(--ink);
+.access__done {
+  max-width: 54ch;
+  margin-top: 28px;
 }

@@ -43,7 +43,7 @@ export function AccessForm() {
 
   if (state.status === 'sent') {
     return (
-      <p className="access__done" role="status">
+      <p className="access__done alert" role="status">
         <strong>Danke, deine Anfrage ist da.</strong> Ich trage dich von Hand ein und melde mich per
         Mail. Sind alle Plätze belegt, kommst du auf die Warteliste.
       </p>
@@ -73,7 +73,7 @@ export function AccessForm() {
       </div>
 
       {state.status === 'failed' && (
-        <p className="access__error" role="alert">
+        <p className="access__error alert" role="alert">
           {state.message}
         </p>
       )}

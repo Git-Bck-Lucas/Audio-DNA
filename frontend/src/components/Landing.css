@@ -1,181 +1,110 @@
-.wordmark {
-  position: absolute;
-  top: 26px;
-  left: 26px;
-  z-index: 3;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
-}
-
 .hero {
-  display: grid;
-  grid-template-columns: 46fr 54fr;
-  min-height: 100vh;
+  padding-top: clamp(48px, 7vw, 88px);
 }
 
-.hero__fig {
-  margin: 0;
-  position: relative;
-  overflow: hidden;
+.hero h1 {
+  max-width: 17ch;
 }
 
-.hero__fig img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 28%;
-}
-
-/* Naht zur Textspalte weich auslaufen lassen, sonst steht dort eine harte
-   senkrechte Schnittkante zwischen Bild und Seite. */
-.hero__fig::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 26%;
-  background: linear-gradient(to right, rgba(13, 12, 11, 0), var(--bg));
-}
-
-.hero__copy {
-  align-self: center;
-  padding: 90px clamp(28px, 5vw, 76px) 90px clamp(20px, 2.5vw, 40px);
-  max-width: 34ch;
-}
-
-.hero__copy h1 {
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 1.04;
-  margin: 14px 0 18px;
-}
-
-.hero__copy p {
+.hero__lead {
+  max-width: 54ch;
+  margin: 22px 0 32px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
   color: var(--ink-dim);
-  margin: 0 0 28px;
-}
-
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 
 /* Direkt unter dem Login-Knopf: Dort schaut man nach einem gescheiterten Login hin. */
 .hero__hint {
-  margin-top: 24px;
-  padding-left: 16px;
-  border-left: 2px solid var(--ember);
-  font-size: 15px;
-  color: var(--ink-dim);
+  max-width: 560px;
+  margin-top: 28px;
+  padding: 24px;
 }
 
-.hero__hint strong {
-  color: var(--ink);
+.example {
+  margin-top: clamp(40px, 5vw, 64px);
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--r-lg);
+  background: var(--surface);
 }
 
-.steps-head {
-  padding-top: 72px;
-  padding-bottom: 14px;
+.example__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 20px;
 }
 
-/* Durchgehendes Band statt nebeneinandergestellter Kacheln: Bloecke mit
-   unterschiedlichem Inhalt werden nie von selbst gleich hoch. */
-.steps {
+.example__head h2 {
+  font-size: 24px;
+}
+
+.styles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+  padding-top: var(--section);
+}
+
+/* Das Foto liegt nicht als Kachel auf der Seite, es taucht aus ihrem Schwarz auf: Die
+   Raender laufen aus, und "lighten" ersetzt die dunkelsten Stellen durch den Seitengrund. */
+.styles img {
+  width: 100%;
+  height: auto;
+  opacity: 0.82;
+  mix-blend-mode: lighten;
+  mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 80%, transparent),
+    linear-gradient(to bottom, transparent, #000 16%, #000 50%, transparent 96%);
+  mask-composite: intersect;
+}
+
+.styles__lead {
+  margin: 14px 0 32px;
+}
+
+.styles__item {
+  padding: 26px 0;
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 
-.step {
-  padding: 26px 28px;
+.styles__item:last-child {
+  padding-bottom: 0;
 }
 
-.step + .step {
-  border-left: 1px solid var(--line);
+.styles__item h3 {
+  margin-bottom: 8px;
 }
 
-.step__n {
-  font-family: var(--serif);
-  font-size: 22px;
-  color: var(--muted);
-}
-
-.step__t {
-  margin-top: 4px;
-  font-size: 15px;
-}
-
-.demo {
-  max-width: 720px;
-  margin: 60px auto 0;
-  padding: 0 22px;
-}
-
-.demo__label {
-  margin: 0 0 14px;
-}
-
-.request {
-  max-width: 720px;
-  margin: 72px auto 0;
-  padding: 0 22px;
-}
-
-.request h2 {
-  margin: 0 0 10px;
-  font-size: 30px;
-  line-height: 1.15;
-}
-
-.request p {
-  max-width: 52ch;
-  color: var(--ink-dim);
-}
-
-@media (max-width: 900px) {
-  /* Auf schmalen Screens fuellt das Bild die ganze Breite -- die Wortmarke lag
-     dann direkt auf dem eingebrannten Zitat oben links. Also raus aus dem Bild
-     und in eine eigene Zeile darueber. */
-  .wordmark {
-    position: static;
-    display: block;
-    padding: 20px 22px 14px;
-    color: var(--ink-dim);
-    text-shadow: none;
+@media (min-width: 900px) {
+  .styles {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    column-gap: 72px;
   }
+}
 
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-  .hero__fig {
-    height: 62vh;
-  }
+.steps li {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
 
-  .hero__fig::after {
-    inset: auto 0 0 0;
-    width: auto;
-    height: 34%;
-    background: linear-gradient(to bottom, rgba(13, 12, 11, 0), var(--bg));
-  }
+.steps li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
 
-  .hero__copy {
-    padding: 34px 22px 24px;
-    max-width: none;
-  }
+.steps li:last-child {
+  padding-bottom: 0;
+}
 
-  .steps {
-    grid-template-columns: 1fr;
-  }
-
-  .step + .step {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
+.steps h3 {
+  margin-bottom: 6px;
 }
