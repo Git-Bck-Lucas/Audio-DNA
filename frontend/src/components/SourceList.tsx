@@ -62,11 +62,11 @@ export function SourceList({ sources, mode }: Props) {
   const papers = groupByPaper(sources)
 
   return (
-    <section className="report__section appear">
-      <p className="label report__section-label">Worauf das beruht</p>
+    <section className="section">
+      <h2>Worauf das beruht</h2>
 
-      <div className="col">
-        <p className="lead sources__lead">
+      <div>
+        <p className="lead measure">
           Die Einschätzung stützt sich auf {sources.length} Passagen aus {papers.length}{' '}
           musikpsychologischen Arbeiten, die zu deinem Profil gesucht wurden.
         </p>

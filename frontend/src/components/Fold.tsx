@@ -43,14 +43,37 @@ export function Fold({ id, label, defaultOpen, variant = 'section', children }: 
     writeStored(id, next)
   }
 
-  return (
-    <section className={`fold fold--${variant} ${open ? 'is-open' : ''} appear`}>
-      <button type="button" className="fold__summary" aria-expanded={open} onClick={toggle}>
-        <span className={variant === 'section' ? 'label' : 'fold__title'}>{label}</span>
-        <span className="fold__hint">{open ? 'Einklappen' : 'Ausklappen'}</span>
-      </button>
+  const button = (
+    <button
+      type="button"
+      className="btn btn--text"
+      aria-expanded={open}
+      aria-label={`${label}: ${open ? 'einklappen' : 'ausklappen'}`}
+      onClick={toggle}
+    >
+      {open ? 'Einklappen' : 'Ausklappen'}
+    </button>
+  )
 
-      {open && <div className="fold__body">{children}</div>}
+  if (variant === 'inline') {
+    return (
+      <div className="fold">
+        <div className="fold__head">
+          <h3>{label}</h3>
+          {button}
+        </div>
+        {open && children}
+      </div>
+    )
+  }
+
+  return (
+    <section className="section">
+      <div>
+        <h2>{label}</h2>
+        <p className="fold__toggle">{button}</p>
+      </div>
+      {open && <div>{children}</div>}
     </section>
   )
 }

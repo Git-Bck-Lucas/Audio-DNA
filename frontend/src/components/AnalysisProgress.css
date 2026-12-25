@@ -1,74 +1,56 @@
 .load {
-  min-height: 74vh;
-  display: grid;
-  place-items: center;
-  padding: 40px 22px;
-}
-
-.load__in {
-  width: 100%;
-  max-width: 420px;
-}
-
-.load__title {
-  font-size: 30px;
-  margin: 8px 0 26px;
-}
-
-.load__steps {
-  list-style: none;
-  margin: 0;
+  max-width: 560px;
+  margin: 40px 0 24px;
   padding: 0;
-  counter-reset: none;
+  list-style: none;
 }
 
-.load__steps li {
+.load li {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 0;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
   color: var(--muted);
-  font-size: 15px;
   transition: color 0.4s;
 }
 
-.load__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line);
-  flex: 0 0 auto;
-  transition: background-color 0.4s, box-shadow 0.4s;
-}
-
-.load__steps li[data-state='active'] {
+.load li[data-state='active'] {
   color: var(--ink);
 }
 
-.load__steps li[data-state='active'] .load__dot {
-  background: var(--ember);
-  box-shadow: 0 0 0 4px rgba(201, 85, 47, 0.18);
-  animation: load-pulse 1.4s ease-in-out infinite;
-}
-
-.load__steps li[data-state='done'] {
+.load li[data-state='done'] {
   color: var(--ink-dim);
 }
 
-.load__steps li[data-state='done'] .load__dot {
-  background: var(--ember-dim);
+.load__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+/* Offene Schritte bekommen einen kleinen Punkt, der laufende einen in der Akzentfarbe. */
+.load li[data-state='todo'] .load__mark::before,
+.load li[data-state='active'] .load__mark::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-control);
+}
+
+.load li[data-state='active'] .load__mark::before {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  animation: load-pulse 1.4s ease-in-out infinite;
 }
 
 @keyframes load-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
   50% {
-    opacity: 0.45;
+    transform: scale(0.65);
   }
-}
-
-.load__note {
-  margin-top: 30px;
 }

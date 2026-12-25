@@ -1,48 +1,34 @@
-.sources__lead {
-  margin: 0 0 20px;
-  text-align: center;
-}
-
 .sources {
-  padding-top: 8px;
+  margin-top: 16px;
 }
 
 .source {
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
 }
 
 .source__title {
   display: block;
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1.25;
+  font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-a.source__title::after {
-  content: ' ↗';
-  color: var(--ember);
-  font-size: 14px;
-}
-
 a.source__title:hover {
-  color: var(--ember);
+  text-decoration: underline;
 }
 
 .source__meta {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
 }
 
 /* Woertliche Ausschnitte aus englischen Fachtexten. Bewusst ruhig gesetzt:
    sie sind der Beleg, nicht der Inhalt. */
 .source__quote {
+  max-width: 54ch;
   margin: 14px 0 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--ember-dim);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 16px;
   color: var(--ink-dim);
 }

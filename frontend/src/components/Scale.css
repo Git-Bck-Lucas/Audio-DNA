@@ -1,0 +1,57 @@
+.scale {
+  --mark: var(--accent);
+
+  position: relative;
+  height: 28px;
+}
+
+.scale[data-confidence='low'] {
+  --mark: var(--muted);
+}
+
+/* Die Achse */
+.scale::before {
+  content: '';
+  position: absolute;
+  inset: 13px 0;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.scale__mid {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 12px;
+  background: var(--line-control);
+}
+
+.scale__band {
+  position: absolute;
+  top: 6px;
+  height: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mark) 26%, transparent);
+}
+
+.scale__dot,
+.scale__ring {
+  position: absolute;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.scale__dot {
+  width: 16px;
+  height: 16px;
+  background: var(--mark);
+}
+
+/* Groesser als der Punkt, damit beide auch uebereinander erkennbar bleiben. */
+.scale__ring {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+}
