@@ -1,3 +1,23 @@
+/* Beim Warten dreht sich die CD, auf breiten Schirmen neben den Schritten. */
+.load-page {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .load-page {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 72px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .load-page .disc {
+    max-width: min(540px, 64vh);
+  }
+}
+
 .load {
   max-width: 560px;
   margin: 40px 0 24px;
@@ -46,11 +66,4 @@
   width: 14px;
   height: 14px;
   background: var(--accent);
-  animation: load-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes load-pulse {
-  50% {
-    transform: scale(0.65);
-  }
 }

@@ -1,63 +1,63 @@
 .mode-note {
-  margin: 16px 0 44px;
+  margin: 16px 0 56px;
 }
 
-.modes {
-  display: grid;
-  gap: 16px;
-}
-
+/* Zwei Zeilen wie Titel auf einer Rueckseite, die ganze Zeile ist der Knopf. */
 .mode {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(24px, 3vw, 36px);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--line-control);
+  background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.18s, border-color 0.18s;
 }
 
-.mode:hover {
-  border-color: var(--accent);
-  background: var(--surface-hover);
+.mode:last-child {
+  border-bottom: 1px solid var(--line-control);
 }
 
 .mode__name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font: 600 clamp(22px, 2.2vw, 28px) / 1.2 var(--font-display);
-  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.18s;
 }
 
-.mode__name svg {
-  flex: none;
-  color: var(--muted);
-  transition: color 0.18s;
+.mode:hover .mode__name {
+  text-decoration-color: var(--accent);
 }
 
-.mode:hover .mode__name svg {
-  color: var(--accent);
+/* Ohne Maus gibt es kein Darueberfahren, dort ist der Strich immer da. */
+@media (hover: none) {
+  .mode__name {
+    text-decoration-color: var(--accent);
+  }
 }
 
-.mode__subtitle {
-  margin-top: 8px;
+.mode__subtitle,
+.mode__detail {
+  display: block;
 }
 
 .mode__detail {
-  margin-top: 20px;
-  font-size: 16px;
+  max-width: 58ch;
+  margin-top: 8px;
   color: var(--muted);
 }
 
 @media (min-width: 900px) {
-  .modes {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
+  .mode {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 72px;
   }
 }

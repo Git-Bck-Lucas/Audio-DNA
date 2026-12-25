@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Disc } from './Disc'
 import './AnalysisProgress.css'
 
 const STEPS = [
@@ -51,19 +52,22 @@ export function AnalysisProgress({
   }, [active, stepMs])
 
   return (
-    <div className="page wide">
-      <h1>Ich lese deine Musik</h1>
+    <div className="page wide load-page">
+      <div>
+        <h1>Ich lese deine Musik</h1>
 
-      <ol className="load">
-        {STEPS.map((step, index) => (
-          <li key={step} data-state={index < active ? 'done' : index === active ? 'active' : 'todo'}>
-            <span className="load__mark">{index < active && <Check />}</span>
-            {step}
-          </li>
-        ))}
-      </ol>
+        <ol className="load">
+          {STEPS.map((step, index) => (
+            <li key={step} data-state={index < active ? 'done' : index === active ? 'active' : 'todo'}>
+              <span className="load__mark">{index < active && <Check />}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
 
-      <p className="small">{note}</p>
+        <p className="small">{note}</p>
+      </div>
+      <Disc />
     </div>
   )
 }
