@@ -24,7 +24,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title='Audio DNA API',
-    description='Spotify-based HR Analytics',
+    description='Big Five personality estimates from Spotify listening data',
     version='0.1.0',
     lifespan=lifespan,
     docs_url='/docs' if settings.ENABLE_API_DOCS else None,
