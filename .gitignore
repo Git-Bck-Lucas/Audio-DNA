@@ -19,5 +19,7 @@ AUDIO_DNA_Dokumentation.pdf
 # Ausnahme: Sust_2023 steht unter CC BY 4.0.
 backend/rag/documents/*.pdf
 !backend/rag/documents/Sust_2023.pdf
+# Der Fragebogen ist urheberrechtlich geschuetzt und liegt nur lokal und auf dem Server.
+backend/questionnaire/*.json
 *.mov
 *.mp4

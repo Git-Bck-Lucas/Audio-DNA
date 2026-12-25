@@ -1,3 +1,5 @@
+import hashlib
+
 from anthropic import Anthropic
 from backend.config import settings
 import json
@@ -8,9 +10,9 @@ from backend.api.v1.schemas import PersonalityScores, Mode
 
 client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
-# Opus 5 denkt standardmäßig mit. Thinking-Tokens zählen als Output-Tokens, also
+# Opus 5.6 denkt immer mit. Thinking-Tokens zählen als Output-Tokens, also
 # gegen max_tokens und gegen die Kosten -- deshalb 8000 statt der früheren 2048.
-MODEL = "claude-opus-5"
+MODEL = "claude-opus-5-6"
 MAX_TOKENS = 8000
 EFFORT = "medium"
 
@@ -191,6 +193,12 @@ def build_system_prompt(mode: Mode) -> str:
     """
 
 
+def prompt_version(mode: Mode) -> str:
+    """Kurzer Fingerabdruck des Prompts. Aendert sich von selbst mit jeder Prompt-Aenderung,
+    eine Nummer von Hand wuerde man irgendwann vergessen."""
+    return hashlib.sha256(build_system_prompt(mode).encode()).hexdigest()[:12]
+
+
 def build_user_message(grounding_context: str, music_profile: dict) -> str:
     return f"""
     <retrieved_literature>
@@ -245,11 +253,15 @@ def analyze_personality_with_llm(
         input_tokens = message.usage.input_tokens
         output_tokens = message.usage.output_tokens
         
-        input_costs = input_tokens * 0.000005
-        output_costs = output_tokens * 0.000025
+        input_costs = input_tokens * 0.000004
+        output_costs = output_tokens * 0.00002
         total_costs = input_costs + output_costs
         logger.info(f"Cost: {total_costs}")
         
+        # Abgelehnt oder abgeschnitten kommt als normale Antwort zurueck, nur ohne brauchbares Ergebnis.
+        if message.stop_reason != "end_turn":
+            raise RuntimeError(f"Kein vollstaendiges Ergebnis, stop_reason={message.stop_reason}")
+
         scores = message.parsed_output
         scores.summary = _fix_literal_escapes(scores.summary)
         for trait in ("openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"):
@@ -259,6 +271,7 @@ def analyze_personality_with_llm(
         return {
             **scores.model_dump(),
             "mode": mode,
+            "prompt_version": prompt_version(mode),
             "api_usage": {
                 "model": MODEL,
                 "input_tokens": input_tokens,

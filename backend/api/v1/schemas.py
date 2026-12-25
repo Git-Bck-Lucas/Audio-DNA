@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 Mode = Literal["science", "lucas"]
 
@@ -37,6 +37,57 @@ class PersonalityScores(BaseModel):
     # Bewusst als letztes Feld: Structured Output wird in Feldreihenfolge erzeugt, das
     # Modell schreibt die Zusammenfassung also NACH den fünf Einzelbegründungen.
     summary: str
+
+
+Trait = Literal["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+
+
+class QuestionnaireItem(BaseModel):
+    text: str
+    trait: Trait
+    # Umgepolt: Zustimmung spricht fuer einen niedrigen Wert
+    reversed: bool
+
+
+class Questionnaire(BaseModel):
+    """Aufbau der Datei in backend/questionnaire/."""
+    name: str
+    intro: str
+    scale: list[str] = Field(min_length=5, max_length=5)
+    source: str
+    items: list[QuestionnaireItem] = Field(min_length=1)
+
+
+Answer = Annotated[int, Field(ge=1, le=5)]
+
+
+class StudyOut(BaseModel):
+    # None: Auf diesem Server liegt kein Fragebogen, das Frontend bietet den Test nicht an.
+    questionnaire: Questionnaire | None
+    # Nur bei Leuten, die der Speicherung zugestimmt haben
+    answers: list[Answer] | None
+
+
+class StudyResponseIn(BaseModel):
+    analysis_id: int
+    answers: list[Answer]
+    before_result: bool
+    # Ohne Zustimmung nimmt der Server nichts an, auch wenn das Frontend einen Fehler hat.
+    consent: Literal[True]
+
+
+class StudyEntryOut(BaseModel):
+    """Eine Teilnahme, wie die Verwaltung sie sieht. Ohne Name, nur fuer den Admin."""
+    id: int
+    instrument: str
+    answers: list[Answer]
+    app_scores: dict[Trait, float]
+    mode: Mode
+    model: str | None
+    prompt_version: str | None
+    before_result: bool
+    # Genres, Artists und Kennzahlen. None, sobald der Zugang beendet ist.
+    music: dict | None
 
 
 class PersonIn(BaseModel):

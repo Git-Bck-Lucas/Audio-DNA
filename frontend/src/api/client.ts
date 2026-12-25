@@ -50,6 +50,8 @@ export type PersonalityScores = {
   summary: string
 }
 
+export type Trait = Exclude<keyof PersonalityScores, 'summary'>
+
 export type Diversity = {
   total_genre_count: number
   genre_clusters: number
@@ -151,6 +153,79 @@ export type UnlinkedLogin = {
   first_login_at: string
 }
 
+export type Questionnaire = {
+  name: string
+  intro: string
+  /** Fuenf Antworten von Ablehnung bis Zustimmung */
+  scale: string[]
+  source: string
+  items: { text: string; trait: Trait; reversed: boolean }[]
+}
+
+export type Study = {
+  // null: Auf dem Server liegt kein Fragebogen, dann gibt es keinen Test.
+  questionnaire: Questionnaire | null
+  // Nur bei Leuten, die der Speicherung zugestimmt haben
+  answers: number[] | null
+}
+
+export async function fetchStudy(): Promise<Study> {
+  const response = await fetch(`${API_BASE_URL}/study`, { credentials: 'include' })
+  if (!response.ok) throw new Error(`GET /study failed: ${response.status}`)
+
+  return response.json()
+}
+
+/** Nur nach ausdruecklicher Zustimmung aufrufen. */
+export async function saveStudyResponse(
+  analysisId: number,
+  answers: number[],
+  beforeResult: boolean,
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/study/response`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      analysis_id: analysisId,
+      answers,
+      before_result: beforeResult,
+      consent: true,
+    }),
+  })
+  if (!response.ok) throw new Error(`POST /study/response failed: ${response.status}`)
+}
+
+export async function withdrawStudyResponse(): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/study/response`, {
+    method: 'DELETE',
+    credentials: 'include',
+  })
+  if (!response.ok) throw new Error(`DELETE /study/response failed: ${response.status}`)
+}
+
+export type StudyEntry = {
+  id: number
+  instrument: string
+  answers: number[]
+  app_scores: Record<Trait, number>
+  mode: Mode
+  model: string | null
+  prompt_version: string | null
+  before_result: boolean
+  // null, sobald der Zugang beendet ist
+  music: {
+    analysis_details: AnalysisResult['result']['analysis_details']
+    diversity: Diversity
+    content_features: {
+      average_song_length_min: number
+      explicit_ratio: number
+      average_song_age: number
+    }
+    recently_played: { repeat_ratio: number }
+  } | null
+}
+
 async function getAdmin<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}/admin${path}`, { credentials: 'include' })
   if (!response.ok) throw new Error(`GET /admin${path} failed: ${response.status}`)
@@ -159,6 +234,7 @@ async function getAdmin<T>(path: string): Promise<T> {
 }
 
 export const fetchAccessRequests = () => getAdmin<AccessRequestEntry[]>('/access-requests')
+export const fetchStudyEntries = () => getAdmin<StudyEntry[]>('/study')
 export const fetchUnlinkedLogins = () => getAdmin<UnlinkedLogin[]>('/logins')
 
 /** Das Backend hat abgelehnt. reason ist ein Kuerzel wie "no_place_free". */

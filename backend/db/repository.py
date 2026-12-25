@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session # Übersetzt Python Ausdrücke in SQL
-from backend.db.models import AccessRequest, User, Analysis, Chunks
+from backend.db.models import AccessRequest, User, Analysis, Chunks, StudyResponse
 
 def get_user_by_spotify_id(db: Session, spotify_id_hash: str) -> User | None:
     return db.query(User).filter(User.spotify_id_hash == spotify_id_hash).first()
@@ -23,6 +23,36 @@ def create_analysis(db: Session, user_id: int, result: dict) -> Analysis:
     db.commit()
     db.refresh(analysis)
     return analysis
+
+def get_analysis(db: Session, analysis_id: int, user_id: int) -> Analysis | None:
+    """Nur eigene Analysen, sonst koennte man fremde IDs durchprobieren."""
+    return db.query(Analysis).filter(Analysis.id == analysis_id, Analysis.user_id == user_id).first()
+
+def has_earlier_analysis(db: Session, analysis: Analysis) -> bool:
+    earlier = db.query(Analysis.id).filter(Analysis.user_id == analysis.user_id, Analysis.id < analysis.id)
+    return earlier.first() is not None
+
+def get_study_response(db: Session, user_id: int) -> StudyResponse | None:
+    return db.query(StudyResponse).filter(StudyResponse.user_id == user_id).first()
+
+def create_study_response(db: Session, response: StudyResponse) -> StudyResponse:
+    db.add(response)
+    db.commit()
+    db.refresh(response)
+    return response
+
+def delete_study_response(db: Session, user_id: int) -> None:
+    db.query(StudyResponse).filter(StudyResponse.user_id == user_id).delete()
+    db.commit()
+
+def list_study_responses(db: Session) -> list[tuple[StudyResponse, Analysis | None]]:
+    """Alle Teilnahmen, dazu die Analyse mit dem Musikprofil, solange es sie noch gibt."""
+    return (
+        db.query(StudyResponse, Analysis)
+        .outerjoin(Analysis, StudyResponse.analysis_id == Analysis.id)
+        .order_by(StudyResponse.id)
+        .all()
+    )
 
 def update_user_tokens(db: Session, user: User, access_token: str, refresh_token: str, token_expires_at) -> User:
     user.access_token = access_token
@@ -126,12 +156,20 @@ def get_first_analysis_date(db: Session, user_id: int, since: datetime) -> datet
     )
 
 def remove_access_request(db: Session, access_request: AccessRequest) -> AccessRequest:
-    """Beendet den Zugang und loescht die Spotify-Tokens des zugeordneten Logins."""
+    """Beendet den Zugang und loescht Tokens und Analysen des zugeordneten Logins.
+
+    Eine Teilnahme an der Studie bleibt, aber ohne Verbindung zur Person.
+    """
     if access_request.user_id is not None:
         user = db.get(User, access_request.user_id)
         user.access_token = None
         user.refresh_token = None
         user.token_expires_at = None
+        # Zuerst loesen, sonst verweist die Zeile auf eine geloeschte Analyse.
+        db.query(StudyResponse).filter(StudyResponse.user_id == user.id).update(
+            {"user_id": None, "analysis_id": None, "created_at": None}
+        )
+        db.query(Analysis).filter(Analysis.user_id == user.id).delete()
     access_request.status = "removed"
     access_request.removed_at = datetime.now(timezone.utc)
     db.commit()

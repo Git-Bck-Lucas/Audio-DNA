@@ -76,3 +76,33 @@
   /* Wie bei den Eingabefeldern: unter 16px zoomt Safari auf dem iPhone hinein. */
   font: 400 16px/1.4 var(--sans);
 }
+
+.admin__study {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+
+.admin__study summary {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin__study table {
+  width: 100%;
+  margin: 14px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin__study th,
+.admin__study td {
+  padding: 6px 0;
+  text-align: right;
+  font-weight: 400;
+}
+
+.admin__study th:first-child {
+  text-align: left;
+}

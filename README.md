@@ -37,7 +37,8 @@ Key honest finding baked into the product: **only Openness is reliably predictab
 - **Two analysis modes**:
   - `science` – strictly literature-grounded; weakly-predictable traits stay near the neutral midpoint with low confidence
   - `lucas` – a playful "armchair psychologist" mode that applies bolder, clearly-flagged heuristics
-- **Claude Opus 4.8** (`claude-opus-4-8`) via structured outputs (`messages.parse`), instructions and untrusted data separated across `system`/`user` with an explicit prompt-injection guardrail
+- **Claude Opus 5.6** (`claude-opus-5-6`) via structured outputs (`messages.parse`), instructions and untrusted data separated across `system`/`user` with an explicit prompt-injection guardrail
+- **Optional Big Five questionnaire** (BFI-2-S, German) offered before the result is shown, compared side by side with the estimate. Scored in the browser, stored only with explicit consent. The questions are copyrighted and not part of this repo, see [`backend/questionnaire/README.md`](backend/questionnaire/README.md)
 - **API cost tracking** (~$0.05 / analysis) and rate limiting against cost abuse (5 analyses/hour/user)
 
 ## 🏗️ Tech Stack
@@ -45,7 +46,7 @@ Key honest finding baked into the product: **only Openness is reliably predictab
 - **Backend**: FastAPI, Pydantic, Python 3.10
 - **Frontend**: React 19, TypeScript, Vite
 - **Data / RAG**: PostgreSQL + pgvector, SQLAlchemy, Alembic, Sentence Transformers, scikit-learn
-- **AI**: Anthropic Claude Opus 4.8 (structured outputs)
+- **AI**: Anthropic Claude Opus 5.6 (structured outputs)
 - **Security**: `cryptography` (Fernet) for token-at-rest encryption, HMAC-SHA256 for user pseudonymization
 - **Infra**: Docker Compose, Caddy (automatic HTTPS), GitHub Actions CI/CD with branch protection + Dependabot
 - **APIs**: Spotify Web API
@@ -99,6 +100,9 @@ GET  /api/v1/spotify/callback                        # OAuth callback
 GET  /api/v1/spotify/logout                          # Clear session
 GET  /api/v1/spotify/me                              # Current session's user
 GET  /api/v1/analysis/get_personality?mode=science   # Analyze personality (mode: science | lucas)
+GET  /api/v1/study                                   # Questionnaire and own stored answers
+POST /api/v1/study/response                          # Store answers (requires consent)
+DELETE /api/v1/study/response                        # Withdraw consent, delete answers
 ```
 
 ## 🧪 RAG & Evaluation

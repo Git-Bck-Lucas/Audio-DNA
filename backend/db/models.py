@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, Integer, String, DateTime, ForeignKey, Text
+from sqlalchemy import Boolean, CheckConstraint, Column, Integer, String, DateTime, ForeignKey, Text
 from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from pgvector.sqlalchemy import Vector
 from datetime import datetime, timezone
@@ -60,3 +60,29 @@ class AccessRequest(Base):
     # Welcher Login gehoert dazu? Ordnet der Admin zu, weil Spotify uns die Mailadresse
     # eines Logins nicht verraet. Leer, solange das nicht passiert ist.
     user_id = Column(Integer, ForeignKey("users.id"))
+
+
+class StudyResponse(Base):
+    """Antworten auf den Big-Five-Test, nur von Leuten, die der Auswertung zugestimmt haben.
+
+    Endet der Zugang, werden user_id, analysis_id und created_at geleert. Uebrig bleibt eine
+    Zeile ohne Verbindung zur Person, siehe remove_access_request.
+    """
+    __tablename__ = "study_responses"
+
+    id = Column(Integer, primary_key=True)
+    # unique: Den Test macht jede Person nur einmal. Mehrere leere Werte sind erlaubt.
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True)
+    # Solange der Zugang laeuft, fuehrt das zum Musikprofil (Genres, Artists, Kennzahlen).
+    analysis_id = Column(Integer, ForeignKey("analysis.id"))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    instrument = Column(String, nullable=False)
+    answers = Column(JSONB, nullable=False)
+    # Kopie der App-Werte, weil die Analyse beim Ende des Zugangs geloescht wird
+    app_scores = Column(JSONB, nullable=False)
+    mode = Column(String, nullable=False)
+    model = Column(String)
+    # Leer bei Analysen aus der Zeit, bevor es die Prompt-Version gab
+    prompt_version = Column(String)
+    # Vor dem ersten Ergebnis ausgefuellt? Danach antwortet man leicht passend zum Ergebnis.
+    before_result = Column(Boolean, nullable=False)
