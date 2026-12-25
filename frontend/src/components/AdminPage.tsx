@@ -73,7 +73,7 @@ type ListProps = {
 function RequestList({ title, empty, requests, details, actions }: ListProps) {
   return (
     <section className="admin__section">
-      <h2 className="label">{title}</h2>
+      <h2>{title}</h2>
       {requests.length === 0 ? (
         <p className="admin__empty">{empty}</p>
       ) : (
@@ -226,7 +226,7 @@ export function AdminPage({ onBack }: Props) {
     Date.parse(request.replaceable_from) <= state.loadedAt
 
   return (
-    <main className="admin col appear">
+    <div className="page wide admin">
       <button className="btn btn--text" onClick={onBack}>
         Zurück
       </button>
@@ -243,7 +243,7 @@ export function AdminPage({ onBack }: Props) {
       </p>
 
       {error && (
-        <p className="admin__error" role="alert">
+        <p className="admin__error alert" role="alert">
           {error}
         </p>
       )}
@@ -262,7 +262,7 @@ export function AdminPage({ onBack }: Props) {
         )}
         actions={(request) => (
           <>
-            {isReplaceable(request) && <span className="chip">ersetzbar</span>}
+            {isReplaceable(request) && <span className="admin__tag">ersetzbar</span>}
             <button className="btn btn--text" disabled={busy} onClick={() => handleRemove(request)}>
               Entfernt
             </button>
@@ -307,7 +307,7 @@ export function AdminPage({ onBack }: Props) {
       <AdminStudy />
 
       <section className="admin__section">
-        <h2 className="label">Person hinzufügen</h2>
+        <h2>Person hinzufügen</h2>
         <p className="admin__empty">Für alle, die im Dashboard schon stehen, aber nie angefragt haben.</p>
         <form className="access" onSubmit={handleAdd}>
           <label htmlFor="admin-name">Name</label>
@@ -319,6 +319,6 @@ export function AdminPage({ onBack }: Props) {
           </button>
         </form>
       </section>
-    </main>
+    </div>
   )
 }

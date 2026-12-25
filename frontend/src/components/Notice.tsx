@@ -12,11 +12,9 @@ type Props = {
  */
 export function Notice({ text, children }: Props) {
   return (
-    <main className="notice">
-      <div className="notice__in appear">
-        <p className="notice__text">{text}</p>
-        {children}
-      </div>
-    </main>
+    <div className="page wide">
+      <p className="notice__text">{text}</p>
+      {children}
+    </div>
   )
 }
