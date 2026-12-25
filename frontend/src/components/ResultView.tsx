@@ -9,6 +9,7 @@ import {
 } from '../content/traits'
 import type { TestScores } from '../testScores'
 import { MODES } from '../content/modes'
+import { DataSection } from './DataSection'
 import { Fold } from './Fold'
 import { Scale } from './Scale'
 import { SourceList } from './SourceList'
@@ -33,7 +34,7 @@ type Props = {
  * die Nummern lasen sich nur wie ein Formular.
  */
 export function ResultView({ result, mode, testScores, onStartTest, onRestart }: Props) {
-  const { personality, sources, analysis_details, diversity } = result
+  const { personality, sources, analysis_details } = result
 
   return (
     <article className="report wide">
@@ -67,23 +68,7 @@ export function ResultView({ result, mode, testScores, onStartTest, onRestart }:
         </div>
       </Fold>
 
-      <section className="section">
-        <h2>Was in deinen Daten steht</h2>
-        <div>
-          <p className="lead measure">
-            Grundlage sind deine <strong>{analysis_details.artists_analyzed}</strong> meistgehörten
-            Artists der letzten sechs Monate. Sie verteilen sich auf{' '}
-            <strong>{diversity.total_genre_count}</strong> Genres aus{' '}
-            <strong>{diversity.genre_clusters}</strong> Stilwelten, und daraus kommt die Einschätzung.
-          </p>
-          <h3 className="report__artists-title">Deine wichtigsten zehn</h3>
-          <ul className="report__artists">
-            {analysis_details.top_artists.slice(0, 10).map((artist) => (
-              <li key={artist}>{artist}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <DataSection details={analysis_details} />
 
       <section className="section">
         <h2 className="report__traits-title">Die Einschätzung im Einzelnen</h2>

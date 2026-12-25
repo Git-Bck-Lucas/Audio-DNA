@@ -36,26 +36,6 @@
   margin-top: 14px;
 }
 
-/* ---------- Was in deinen Daten steht ---------- */
-
-.report__artists-title {
-  margin: 36px 0 10px;
-}
-
-.report__artists {
-  columns: 2;
-  column-gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.report__artists li {
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  break-inside: avoid;
-}
-
 /* ---------- Die Einschaetzung ---------- */
 
 .report__traits-title,

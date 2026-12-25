@@ -4,7 +4,7 @@ import './AnalysisProgress.css'
 
 const STEPS = [
   'Hole deine meistgehörten Artists',
-  'Ordne sie Genres und Stilwelten zu',
+  'Ordne sie ihren Genres zu',
   'Suche passende Stellen in der Fachliteratur',
   'Schreibe deine Auswertung',
 ]
