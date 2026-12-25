@@ -4,7 +4,7 @@
 
 🔗 **Live**: [audiodna.lucas-beck.de](https://audiodna.lucas-beck.de). Spotify is in Development Mode, so only manually whitelisted accounts can log in. Want to try your own? Request access with the form on the site. See [Known Limitations](#-known-limitations--roadmap) for why.
 
-📹 **Demo video**: [youtu.be/L6XVxHRaapA](https://youtu.be/L6XVxHRaapA)
+🎛️ **Interactive demo**: [audiodna.lucas-beck.de/?demo](https://audiodna.lucas-beck.de/?demo), no login needed. The listener is made up and the analysis was generated once by the real pipeline, nothing runs live.
 
 ## 🎯 Problem & Solution
 
@@ -41,6 +41,7 @@ Key honest finding baked into the product: **only Openness is reliably predictab
   - `lucas` – written in my own voice, without jargon; applies bolder heuristics and marks them as guesses
 - **Claude Opus 5.6** (`claude-opus-5-6`) via structured outputs (`messages.parse`), instructions and untrusted data separated across `system`/`user` with an explicit prompt-injection guardrail
 - **Optional Big Five questionnaire** (BFI-2-S, 30 questions, German), offered *before* the result is shown so the estimate can't influence the answers. Both results appear on the same scale. Scored in the browser, stored only with explicit consent. The questions are copyrighted and not part of this repo, see [`backend/questionnaire/README.md`](backend/questionnaire/README.md)
+- **Interactive demo** with fixed sample data: the full flow without login, backend or LLM calls
 - **Access management** for the five Spotify slots: request form, waiting list, admin page and notification mails. Entering people in the Spotify dashboard stays manual, there is no API for it
 - **API cost tracking** (~$0.05 / analysis) and rate limiting against cost abuse (5 analyses/hour/user)
 

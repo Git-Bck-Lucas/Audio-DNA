@@ -10,21 +10,30 @@ const STEPS = [
 
 const STEP_MS = 5000
 
+type Props = {
+  /** Die Demo laeuft schneller durch. */
+  stepMs?: number
+  note?: string
+}
+
 /**
  * Der Analyse-Call ist synchron und meldet keinen Fortschritt, die Stufen laufen also
  * rein zeitgesteuert. Deshalb bewusst keine Prozentzahl: die waere gelogen. Die letzte
  * Stufe bleibt stehen, bis die Antwort da ist -- lieber zu lange auf "Schreibe deine
  * Auswertung" als eine Anzeige, die vor dem Ergebnis fertig ist.
  */
-export function AnalysisProgress() {
+export function AnalysisProgress({
+  stepMs = STEP_MS,
+  note = 'Dauert etwa 20 Sekunden. Die Schritte zeigen, was gerade grob passiert.',
+}: Props) {
   const [active, setActive] = useState(0)
 
   useEffect(() => {
     if (active >= STEPS.length - 1) return
 
-    const timer = setTimeout(() => setActive((step) => step + 1), STEP_MS)
+    const timer = setTimeout(() => setActive((step) => step + 1), stepMs)
     return () => clearTimeout(timer)
-  }, [active])
+  }, [active, stepMs])
 
   return (
     <div className="load">
@@ -41,9 +50,7 @@ export function AnalysisProgress() {
           ))}
         </ol>
 
-        <p className="small load__note">
-          Dauert etwa 20 Sekunden. Die Schritte zeigen, was gerade grob passiert.
-        </p>
+        <p className="small load__note">{note}</p>
       </div>
     </div>
   )

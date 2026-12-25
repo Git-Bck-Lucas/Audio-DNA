@@ -1,6 +1,6 @@
 # Audio DNA Case Study
 
-*[Live demo](https://audiodna.lucas-beck.de) · [Repo README](README.md) · [Demo video](https://youtu.be/L6XVxHRaapA)*
+*[Try the demo](https://audiodna.lucas-beck.de/?demo) · [Live app](https://audiodna.lucas-beck.de) · [Repo README](README.md)*
 
 ## Why I built this
 
