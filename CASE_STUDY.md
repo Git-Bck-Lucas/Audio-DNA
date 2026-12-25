@@ -8,6 +8,12 @@ I wanted to go deeper into software engineering in the context of AI engineering
 
 A full-stack Spotify project was the perfect fit. It covers a lot of relevant ground, and it let me work through software, AI, music and psychology at the same time, in a playful way. I learned an enormous amount.
 
+## From HR tool to honest party gadget
+
+The original idea was a product for HR teams: listening data instead of questionnaires, for team building and cultural fit in hiring. Then I read the research I wanted to build it on. A meta-analysis puts the average correlation between personality and music preferences close to zero (r ≈ 0.058). Only Openness can be predicted with some reliability. Conscientiousness, probably the first trait an employer would ask about, barely shows up in music at all.
+
+A tool like that would have given hiring decisions a scientific look without the science behind them. So I dropped the HR use case and kept what the data does support: a playful analysis that tells you which parts are solid and which are guesses.
+
 ## What it does
 
 Audio DNA pulls your Spotify listening data (top artists, top tracks, recently played, genre tags), extracts features (genre diversity/clustering, content characteristics, listening behavior), and asks Claude to produce Big Five (OCEAN) personality scores, grounded in six peer-reviewed music-psychology papers via RAG instead of freely guessed. Two modes: a strictly literature-bound `science` mode that stays honest about which traits music can and can't predict, and a `lucas` mode that explains the result in my own voice and leans into bolder heuristics, clearly marked as guesses. If you want, you can take an established Big Five questionnaire on top and compare. Full technical breakdown in the [README](README.md).

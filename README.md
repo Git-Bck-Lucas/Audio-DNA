@@ -14,6 +14,8 @@ What can your listening history actually say about you? Audio DNA derives Big Fi
 - Playful, shareable "musical personality" profiles
 - A worked example of production-grade, research-grounded LLM engineering: RAG, structured outputs, and real security hardening, not just a prompt wrapper
 
+**Where it started:** the first version was meant as an HR tool, for team building and cultural fit in hiring. The literature ruled that out. Across studies, the average correlation between personality and music preferences is close to zero (r ≈ 0.058), and only Openness can be predicted with some reliability. That is far too weak to base decisions about people on, so Audio DNA became a playful app that is open about its limits.
+
 ## 🔬 Scientific Foundation
 
 The RAG corpus is built from six peer-reviewed sources:
