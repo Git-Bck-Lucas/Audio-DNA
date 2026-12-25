@@ -10,11 +10,22 @@ A full-stack Spotify project was the perfect fit. It covers a lot of relevant gr
 
 ## What it does
 
-Audio DNA pulls your Spotify listening data (top artists, top tracks, recently played, genre tags), extracts features (genre diversity/clustering, content characteristics, listening behavior), and asks Claude to produce Big Five (OCEAN) personality scores, grounded in six peer-reviewed music-psychology papers via RAG instead of freely guessed. Two modes: a strictly literature-bound `science` mode that stays honest about which traits music can and can't predict, and a playful `lucas` mode that leans into bolder, clearly-flagged heuristics. Full technical breakdown in the [README](README.md).
+Audio DNA pulls your Spotify listening data (top artists, top tracks, recently played, genre tags), extracts features (genre diversity/clustering, content characteristics, listening behavior), and asks Claude to produce Big Five (OCEAN) personality scores, grounded in six peer-reviewed music-psychology papers via RAG instead of freely guessed. Two modes: a strictly literature-bound `science` mode that stays honest about which traits music can and can't predict, and a `lucas` mode that explains the result in my own voice and leans into bolder heuristics, clearly marked as guesses. If you want, you can take an established Big Five questionnaire on top and compare. Full technical breakdown in the [README](README.md).
 
 ## The hardest part: RAG
 
-The RAG part was the hardest, using the pipeline in a way that actually adds value. We hit real limitations here. With a good, fairly detailed prompt, the app would likely produce similar output even without retrieval, because the document count is small. It was still worth it: I learned a lot going through the whole loop, chunking, embedding, hybrid retrieval, evaluating retrieval quality with labeled `recall@k` instead of just eyeballing outputs. The honest finding (only Openness is reliably predictable from music, the rest stay near the neutral midpoint) is baked into the product instead of papered over. Details in [Known Limitations](README.md#-known-limitations--roadmap).
+The RAG part was the hardest, using the pipeline in a way that actually adds value. We hit real limitations here. With a good, fairly detailed prompt, the app would likely produce similar output even without retrieval, because the document count is small. It was still worth it: I learned a lot going through the whole loop, chunking, embedding, metadata-filtered retrieval, evaluating retrieval quality with labeled `recall@k` instead of just eyeballing outputs. That eval is also what made me drop the metadata filter again: recall@5 fell from 1.00 unfiltered to 0.80 filtered, because a chunk boundary had separated a heading from its finding, so the lexical tagging missed it and the hard filter excluded a valid source. Production runs plain dense retrieval. The honest finding (only Openness is reliably predictable from music, the rest stay near the neutral midpoint) is baked into the product instead of papered over. Details in [Known Limitations](README.md#-known-limitations--roadmap).
+
+## Checking the estimate against a real test
+
+Grounding a score in literature makes it defensible, not correct. So the app now offers an established questionnaire, the German short form of the Big Five Inventory-2 (30 questions), and shows both results on the same scale. The questionnaire itself is the easy part. What matters is how it is used:
+
+- **The test comes before the result.** If you have just read that you are very open, you tend to answer that way. Whoever takes the test after seeing a result still gets the comparison, but is marked separately.
+- **No match percentage.** The midpoint means "neither agree nor disagree" in the test, but often "music says nothing about this" in the app. One number for the overlap would look precise and mean nothing.
+- **Consent decides what leaves the browser.** Scoring happens client-side. Only people who actively agree have their answers stored, next to the app's scores and their music profile. When their access ends, the profile is deleted and the answers lose their link to the login.
+- **Every analysis records which prompt and model produced it.** Otherwise results from different versions would end up in one pile.
+
+There are no results yet, and the limits are clear: five testers at a time means a case study, not a validation. A medium correlation would take around 85 people to detect. What it can do is show where the estimate and the self-image drift apart, and give the `lucas` mode something better than intuition to improve on.
 
 ## Security: found more than expected
 
@@ -31,8 +42,8 @@ I'd invest more time in planning upfront: what should the software architecture 
 
 ## A deliberate non-goal: Spotify Extended Quota
 
-The app runs in Spotify's Development Mode, capped at 5 manually-whitelisted testers. Getting Extended Quota (public sign-in) was a conscious non-goal: Spotify's Developer Policy restricts using listener data for profiling or feeding it into ML/AI systems, exactly what this app does. Applying and getting rejected would look worse than stating the constraint plainly, which is what the README does.
+The app runs in Spotify's Development Mode, capped at 5 manually-whitelisted testers. Getting Extended Quota (public sign-in) was a conscious non-goal: Spotify's Developer Policy restricts using listener data for profiling or feeding it into ML/AI systems, exactly what this app does. Applying and getting rejected would look worse than stating the constraint plainly, which is what the README does. Instead, the five slots rotate: there is a request form, a waiting list and a small admin page that shows when a slot can go to the next person.
 
 ## What's next
 
-Audio DNA was my first full-stack project, and I had real fun building it. Technically I moved forward a lot. Looked at honestly, it's a cool party gadget, not something people would realistically pay for. My next project shifts the focus toward business: something with customers who'd actually pay for it, not just a demonstration of what I can build.
+Audio DNA was my first full-stack project, and I had real fun building it. Technically I moved forward a lot. Looked at honestly, it's a cool party gadget, not something people would realistically pay for. My next project shifts the focus toward business: something with customers who'd actually pay for it, not just a demonstration of what I can build. Tracing and systematic evals of the LLM output, the biggest gap here, move to that next project.
