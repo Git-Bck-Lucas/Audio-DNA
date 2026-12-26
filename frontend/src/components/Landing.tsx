@@ -12,10 +12,10 @@ const EXAMPLE = demoResult('science')
 
 const sentences = (text: string) => text.split(/(?<=\.) /)
 
-// Woertlich aus der Demo-Auswertung: beide Stile ueber dieselbe melancholische Musik.
+// Woertlich aus der Demo-Auswertung: beide Stile ueber dieselbe warme Musik.
 const VOICES = {
-  science: sentences(demoResult('science').personality.neuroticism.reasoning)[2],
-  lucas: sentences(demoResult('lucas').personality.neuroticism.reasoning).slice(0, 2).join(' '),
+  science: sentences(demoResult('science').personality.agreeableness.reasoning).slice(2).join(' '),
+  lucas: sentences(demoResult('lucas').personality.agreeableness.reasoning).slice(1).join(' '),
 }
 
 type Props = {
@@ -80,7 +80,7 @@ export function Landing({ onLogin, notRegistered }: Props) {
       <section className="voices wide">
         <h2>Du wählst, wer es dir erklärt</h2>
         <p className="voices__note">
-          Zum Beispiel beim Merkmal Neurotizismus. Dieselbe erfundene Person, dieselbe Musik.
+          Zum Beispiel beim Merkmal Verträglichkeit. Dieselbe erfundene Person, dieselbe Musik.
         </p>
         <div className="voices__pair">
           {MODE_ORDER.map((mode) => (
