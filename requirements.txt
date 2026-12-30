@@ -21,7 +21,7 @@ numpy==2.4.6
 # Database
 sqlalchemy==2.0.48
 psycopg2-binary==2.9.11
-alembic==1.18.4
+alembic==1.20.1
 cryptography==51.0.1  # Verschlüsselung der Spotify-Tokens at rest (Fernet)
 # Testing
 pytest==9.2.0
